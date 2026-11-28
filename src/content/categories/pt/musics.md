@@ -1,12 +1,12 @@
 ---
 id: "musics"
 title: "Músicas"
-description: "Recomendações, avaliações de álbuns, descobertas musicais e quadros de discos favoritos."
-order: 1
+description: "Recomendações, reviews de álbuns, descobertas musicais e atualizações do meu DAP."
+order: 2
 whatToExpect:
-  - "Análises e avaliações de álbuns completos"
+  - "Reviews completos de álbuns e anotações de escuta"
   - "Recomendações de artistas e faixas"
-  - "Notas sobre áudio digital, DAPs e Rockbox"
+  - "áudio digital, DAPs e Rockbox"
 ---
 
-Aqui você encontra minhas recomendações, impressões de audição e listas de álbuns que marcaram alguma fase minha.
+Normalmente vou falar sobre meu gosto musical e como eu odeio serviços de streaming kkk

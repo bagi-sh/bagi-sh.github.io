@@ -1,12 +1,12 @@
 ---
 id: "tech"
 title: "Tech"
-description: "Low-level programming notes, cybersecurity, operating systems, and software architecture."
-order: 2
+description: "Projects notes, cybersecurity lessons, operating systems, and software architecture."
+order: 3
 whatToExpect:
-  - "C, OS development, and bootloader studies"
-  - "Project architecture and devlogs"
+  - "Something that i working on, or just studying"
+  - "Opnions about tech industry"
   - "Security notes and CLI/TUI tooling"
 ---
 
-Technical logs of my studies, debugging sessions, and software engineering experiments.
+When im working on something new, or just added a new feature on some project, and also when another big thing happen with AI bubble, i will share my thoughts here

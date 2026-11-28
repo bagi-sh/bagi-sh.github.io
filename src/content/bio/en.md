@@ -1,10 +1,10 @@
 ---
 heading: "about me & this space"
 updatedAt: 2026-11-27
-currentFocus: "software architecture, low-level dev & syncdap"
-status: "online // tinkering"
+currentFocus: "learning new stuffs and developer something useful :)"
+status: "dissociating"
 ---
 
-Welcome to my personal blog. This is my space to document technical studies, low-level experiments, software architecture notes, and music recommendations away from social media noise.
+hey! this is my personal blog, im kinda shy and social media just sucks (steal and sell data) so i made my own space. here i will share some tecnical shi, opnions, music discussions and etc. without social media noise
 
-Use the category buttons below to filter by topic or browse the latest posts right underneath.
+below u can view my last updates

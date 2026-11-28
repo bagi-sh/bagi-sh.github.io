@@ -1,12 +1,12 @@
 ---
 id: "musics"
 title: "Musics"
-description: "Recommendations, album reviews, musical discoveries, and favorite record showcases."
-order: 1
+description: "Recommendations, album reviews, musical discoveries, and my DAP updates."
+order: 2
 whatToExpect:
   - "Full album reviews and listening notes"
   - "Artist and track recommendations"
-  - "Notes on digital audio, DAPs, and Rockbox"
+  - "digital audio, DAPs, and Rockbox"
 ---
 
-Here you will find my music recommendations, listening impressions, and favorite albums from different periods.
+Usually I will talk about my music taste and how i hate streaming services lol

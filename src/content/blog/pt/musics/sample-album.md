@@ -1,32 +1,26 @@
 ---
-title: "Álbuns Favoritos: Referência de Áudio e Atmosfera"
-description: "Espaço reservado para análises de discos, faixas favoritas e notas sobre o som."
-tldr: "Modelo de postagem em destaque para a categoria de músicas com metadados estruturados."
-pubDate: 2026-11-27
+title: "review de Idioma Morto"
+description: "Uma breve análise e impressões sobre o album da banda Ludovic"
+tldr: "Um dos melhores albuns que descobri esse ano"
+pubDate: 2026-11-28
 category: "musics"
-tags: ["álbuns", "recomendações", "referência"]
+tags: ["álbuns", "recomendações", "avaliação"]
 featured: true
 highlightType: "album"
-rating: 9.5
-mood: "contemplativo"
-listeningTo: "Boards of Canada - Music Has the Right to Children"
-context: "testando o novo layout de categorias e destaques"
+rating: 9.1
+context: "primeiro post na categoria de Músicas :)"
 albumInfo:
-  artist: "Boards of Canada"
-  album: "Music Has the Right to Children"
-  year: 1998
-  genre: "IDM / Ambient Electronic"
+  artist: "Ludovic"
+  album: "Idioma Morto"
+  year: 2006
+  genre: "Shoegaze / Emo / Alternative Rock"
 externalLinks:
   - label: "Last.fm"
     url: "https://www.last.fm/user/nerokkj"
 ---
 
-Este é um post de exemplo para demonstrar o funcionamento de quadros de destaque, avaliações numéricas (`rating`), informações estruturadas de álbum (`albumInfo`) e suporte a mídia nativa (imagens e vídeos).
+Esse albúm fala um monte de coisas sem sentido na maioria das músicas, as frases parecem desconexas quase como se só tivessem sendo jogadas, sinceramente tem muita coisa que eu realmente não entendendo, mas essa é a parte mais legal dele
 
-Você pode incorporar imagens usando sintaxe padrão do Markdown (`![descrição](/caminho/da/imagem.png)`) ou incorporar vídeos diretamente via HTML5:
+O vocalista consegue passar muito sentimento só do jeito que canta, então em alguns momentos o que ele ta falando nem importa tanto. os instrumentais também são bastante barulhentos e agressivos, mas ainda conseguem ser melosos. é um album que gosto muito
 
-```html
-<video controls width="100%">
-  <source src="/videos/exemplo.mp4" type="video/mp4" />
-</video>
-```
+Um "Destaque" a música "Qorpo Santo de Saias". Minha interpretação dela é que ela parece falar sobre transfobia, é uma das músicas que mais gosto nesse albúm, e uma das poucas que eu consigo entender um pouco da letra, é bem legal

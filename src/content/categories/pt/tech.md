@@ -1,12 +1,12 @@
 ---
 id: "tech"
-title: "Tecnologia"
-description: "Notas de programação de baixo nível, cibersegurança, sistemas operacionais e arquitetura de software."
-order: 2
+title: "Tech"
+description: "Notas de projetos, lições de cibersegurança, sistemas operacionais e arquitetura de software."
+order: 3
 whatToExpect:
-  - "Estudos de C, sistemas operacionais e bootloaders"
-  - "Arquitetura e devlogs de projetos"
-  - "Notas sobre segurança e ferramentas CLI/TUI"
+  - "Algo em que eu esteja trabalhando ou só estudando"
+  - "Opiniões sobre a indústria de tecnologia"
+  - "Notas de segurança e ferramentas CLI/TUI"
 ---
 
-Registros técnicos dos meus estudos, problemas resolvidos no terminal e experimentos de engenharia.
+Quando eu tiver mexendo em algo novo, ou tiver acabado de adicionar uma feature nova em algum projeto, e também quando rolar mais alguma coisa grande com a bolha de IA, vou compartilhar minhas ideias aqui

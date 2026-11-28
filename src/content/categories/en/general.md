@@ -2,11 +2,11 @@
 id: "general"
 title: "General"
 description: "Personal reflections, site updates, and miscellaneous topics."
-order: 3
+order: 1
 whatToExpect:
-  - "Introductions and personal milestones"
+  - "personal thoughts milestones"
   - "Blog structural updates"
-  - "Open-ended thoughts and notes"
+  - "Opinions about something"
 ---
 
-General posts that sit outside strictly technical or musical tracks.
+Just what i want to post, idk

@@ -1,12 +1,12 @@
 ---
 id: "general"
 title: "Geral"
-description: "Reflexões pessoais, atualizações do site e tópicos variados."
-order: 3
+description: "Reflexões pessoais, atualizações do site e assuntos aleatórios."
+order: 1
 whatToExpect:
-  - "Apresentações e metas pessoais"
-  - "Atualizações estruturais do blog"
-  - "Textos livres e ideias soltas"
+  - "Pensamentos pessoais e marcos importantes"
+  - "Atualizações na estrutura do blog"
+  - "Opiniões sobre qualquer coisa"
 ---
 
-Postagens gerais que não se encaixam em uma trilha estritamente técnica ou musical.
+Só o que eu tiver a fim de postar, sei lá
