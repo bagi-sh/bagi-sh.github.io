@@ -1,0 +1,50 @@
+---
+/**
+ * CategoriesSidebar Component
+ * Sticky right-hand navigation panel showing all blog categories and post counts.
+ */
+import type { Lang } from '../../i18n/ui';
+import type { EnrichedCategory } from '../../lib/blog';
+
+interface Props {
+  lang: Lang;
+  categories: EnrichedCategory[];
+  activeCategory?: string;
+}
+
+const { lang, categories, activeCategory } = Astro.props;
+
+const labels = {
+  pt: {
+    heading: 'categorias',
+    allPosts: 'todas / início',
+  },
+  en: {
+    heading: 'categories',
+    allPosts: 'all / index',
+  },
+}[lang];
+---
+
+<aside class="blog-sidebar" aria-label={labels.heading}>
+  <div class="sidebar-box">
+    <h2 class="sidebar-title">// {labels.heading}</h2>
+    <nav class="sidebar-nav">
+      <a
+        href={`/${lang}/blog/`}
+        class:list={['sidebar-link', { 'is-active': !activeCategory }]}
+      >
+        <span class="cat-name">{labels.allPosts}</span>
+      </a>
+      {categories.map((cat) => (
+        <a
+          href={cat.url}
+          class:list={['sidebar-link', { 'is-active': activeCategory === cat.id }]}
+        >
+          <span class="cat-name">{cat.entry.data.title}</span>
+          <span class="cat-count">[{cat.postCount}]</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+</aside>

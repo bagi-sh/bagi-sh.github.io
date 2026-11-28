@@ -1,0 +1,188 @@
+---
+/**
+ * BlogPostView Component
+ * Matches Layout-{lang}-blog-{categoria}-[...slug].png wireframe:
+ * - Left Main Column (framed in container):
+ *   - Top Box: Post Title + Rich Metadata (pubDate, updatedDate, tags, mood, etc.)
+ *   - Post Body: Content flowing naturally with embedded photos/videos
+ * - Right Sticky Sidebar: Categories Navigation
+ */
+import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
+import CategoriesSidebar from './CategoriesSidebar.astro';
+import type { Lang } from '../../i18n/ui';
+import {
+  getAdjacentPosts,
+  getCategories,
+  calculateReadingTime,
+  type BlogEntry,
+} from '../../lib/blog';
+
+interface Props {
+  lang: Lang;
+  post: BlogEntry;
+  slug: string;
+}
+
+const { lang, post, slug } = Astro.props;
+const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+const data = post.data;
+
+const [{ Content }, adjacent, allCategories] = await Promise.all([
+  post.render(),
+  getAdjacentPosts(slug, lang, data.category),
+  getCategories(lang),
+]);
+
+const readingTime = data.readingTime || calculateReadingTime(post.body, lang);
+
+const labels = {
+  pt: {
+    published: 'publicado',
+    updated: 'editado',
+    mood: 'humor',
+    listening: 'ouvindo',
+    context: 'contexto',
+    tldr: 'tl;dr',
+    prev: '<- anterior',
+    next: 'próximo ->',
+    links: '// referências',
+  },
+  en: {
+    published: 'published',
+    updated: 'updated',
+    mood: 'mood',
+    listening: 'listening to',
+    context: 'context',
+    tldr: 'tl;dr',
+    prev: '<- previous',
+    next: 'next ->',
+    links: '// references',
+  },
+}[lang];
+---
+
+<LayoutGlobal title={`${data.title} | Bagi-sh`} description={data.description} lang={lang}>
+  <div class="blog-shell">
+    <article class="blog-main tui-panel blog-article-panel">
+      {/* Top Box: Title + Metadata */}
+      <header class="post-header-box">
+        <nav class="breadcrumb-nav">
+          <a href={`/${lang}/blog/`}>blog</a>
+          <span> / </span>
+          <a href={`/${lang}/blog/${data.category}/`}>{data.category}</a>
+        </nav>
+
+        <h1 class="post-full-title">{data.title}</h1>
+        {data.description && <p class="post-full-subtitle">{data.description}</p>}
+
+        <div class="post-meta-grid">
+          <span class="meta-cell">
+            <span class="meta-key">{labels.published}:</span>{' '}
+            <time datetime={data.pubDate.toISOString()}>
+              {data.pubDate.toLocaleDateString(locale)}
+            </time>
+          </span>
+          {data.updatedDate && (
+            <span class="meta-cell">
+              <span class="meta-key">{labels.updated}:</span>{' '}
+              <time datetime={data.updatedDate.toISOString()}>
+                {data.updatedDate.toLocaleDateString(locale)}
+              </time>
+            </span>
+          )}
+          <span class="meta-cell">{readingTime}</span>
+          {data.rating !== undefined && (
+            <span class="meta-cell meta-highlight">rating: {data.rating}/10</span>
+          )}
+          {data.mood && (
+            <span class="meta-cell">
+              <span class="meta-key">{labels.mood}:</span> {data.mood}
+            </span>
+          )}
+          {data.listeningTo && (
+            <span class="meta-cell">
+              <span class="meta-key">{labels.listening}:</span> {data.listeningTo}
+            </span>
+          )}
+          {data.context && (
+            <span class="meta-cell">
+              <span class="meta-key">{labels.context}:</span> {data.context}
+            </span>
+          )}
+        </div>
+
+        {data.albumInfo && (
+          <div class="album-info-box">
+            <strong>{data.albumInfo.artist}</strong> — {data.albumInfo.album}
+            {data.albumInfo.year && <span> ({data.albumInfo.year})</span>}
+            {data.albumInfo.genre && <span> // {data.albumInfo.genre}</span>}
+          </div>
+        )}
+
+        {data.tldr && (
+          <aside class="tldr-box">
+            <span class="meta-key">{labels.tldr}:</span> {data.tldr}
+          </aside>
+        )}
+
+        {data.tags.length > 0 && (
+          <div class="post-row-tags">
+            {data.tags.map((tag) => (
+              <span class="tag-chip">#{tag}</span>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {/* Post Body: Cover + Markdown Content (images, videos, text flowing naturally) */}
+      <div class="post-body-area">
+        {data.coverImage && (
+          <figure class="post-cover">
+            <img src={data.coverImage} alt={data.title} />
+          </figure>
+        )}
+
+        <div class="post-content reading-measure">
+          <Content />
+        </div>
+
+        {data.externalLinks.length > 0 && (
+          <section class="post-external-links">
+            <h3>{labels.links}</h3>
+            <ul>
+              {data.externalLinks.map((link) => (
+                <li>
+                  <a href={link.url} target="_blank" rel="noopener noreferrer">
+                    {link.label} &#8599;
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <nav class="post-pagination">
+          <div class="pagination-prev">
+            {adjacent.prev && (
+              <a href={adjacent.prev.url} class="pagination-link">
+                <span class="page-dir">{labels.prev}</span>
+                <span class="page-title">{adjacent.prev.entry.data.title}</span>
+              </a>
+            )}
+          </div>
+          <div class="pagination-next">
+            {adjacent.next && (
+              <a href={adjacent.next.url} class="pagination-link">
+                <span class="page-dir">{labels.next}</span>
+                <span class="page-title">{adjacent.next.entry.data.title}</span>
+              </a>
+            )}
+          </div>
+        </nav>
+      </div>
+    </article>
+
+    {/* Right Sticky Categories Sidebar */}
+    <CategoriesSidebar lang={lang} categories={allCategories} activeCategory={data.category} />
+  </div>
+</LayoutGlobal>

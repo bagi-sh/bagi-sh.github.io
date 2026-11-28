@@ -1,0 +1,205 @@
+---
+/**
+ * CategoryIndexView Component
+ * Matches Layout-{lang}-blog-{categoria}-index.png wireframe:
+ * - Left Main Column:
+ *   - Top Box: Category Title + Description + Metadata + Category Statistics
+ *   - Bottom Box: Paginated List of Category Posts (10 per page)
+ * - Right Sticky Sidebar: Categories Navigation
+ */
+import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
+import CategoriesSidebar from './CategoriesSidebar.astro';
+import type { Lang } from '../../i18n/ui';
+import {
+  getBlogPosts,
+  getCategories,
+  getBlogStats,
+  type EnrichedCategory,
+} from '../../lib/blog';
+
+interface Props {
+  lang: Lang;
+  category: EnrichedCategory;
+}
+
+const { lang, category } = Astro.props;
+const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+const PAGE_SIZE = 10;
+
+const [{ Content }, posts, allCategories, stats] = await Promise.all([
+  category.entry.render(),
+  getBlogPosts(lang, { category: category.id }),
+  getCategories(lang),
+  getBlogStats(lang, category.id),
+]);
+
+const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+
+const labels = {
+  pt: {
+    introPrefix: 'o que você vai encontrar nessa categoria:',
+    totalPosts: 'posts na categoria',
+    latestPost: 'post mais recente',
+    postsHeading: `// publicações em /${category.id}`,
+    empty: 'nenhuma publicação nesta categoria ainda.',
+    none: 'n/a',
+    prevPage: '<- anterior',
+    nextPage: 'próxima ->',
+    pageInfo: 'página',
+  },
+  en: {
+    introPrefix: 'what you will find in this category:',
+    totalPosts: 'posts in category',
+    latestPost: 'latest post',
+    postsHeading: `// posts in /${category.id}`,
+    empty: 'no posts in this category yet.',
+    none: 'n/a',
+    prevPage: '<- prev',
+    nextPage: 'next ->',
+    pageInfo: 'page',
+  },
+}[lang];
+---
+
+<LayoutGlobal title={`${category.entry.data.title} | Blog | Bagi-sh`} lang={lang}>
+  <div class="blog-shell">
+    <div class="blog-main">
+      {/* Top Box: Category Title, Description, Metadata & Statistics */}
+      <header class="tui-panel blog-category-panel">
+        <div class="cat-header-top">
+          <h1 class="cat-title">{category.entry.data.title}</h1>
+          <span class="cat-slug-badge">/{category.id}</span>
+        </div>
+
+        <p class="cat-intro-lead">
+          <span class="intro-prefix">{labels.introPrefix}</span> {category.entry.data.description}
+        </p>
+
+        {category.entry.data.whatToExpect.length > 0 && (
+          <ul class="cat-expect-list">
+            {category.entry.data.whatToExpect.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        )}
+
+        <div class="reading-measure cat-markdown-body">
+          <Content />
+        </div>
+
+        <div class="stats-bar">
+          <span class="stat-chip">
+            <span class="stat-label">{labels.totalPosts}:</span> {stats.totalPosts}
+          </span>
+          <span class="stat-chip">
+            <span class="stat-label">{labels.latestPost}:</span>{' '}
+            {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : labels.none}
+          </span>
+        </div>
+      </header>
+
+      {/* Bottom Box: Paginated Posts List (10 per page) */}
+      <section class="tui-panel blog-posts-panel">
+        <h2 class="panel-heading">{labels.postsHeading}</h2>
+
+        {posts.length === 0 ? (
+          <p class="empty-msg">{labels.empty}</p>
+        ) : (
+          <ul class="posts-list" id="paginated-posts-list">
+            {posts.map((post, idx) => {
+              const pageNum = Math.floor(idx / PAGE_SIZE) + 1;
+              return (
+                <li
+                  class="post-list-row"
+                  data-page={pageNum}
+                  style={pageNum > 1 ? 'display: none;' : undefined}
+                >
+                  <div class="post-row-top">
+                    <time datetime={post.entry.data.pubDate.toISOString()} class="post-date">
+                      {post.entry.data.pubDate.toLocaleDateString(locale)}
+                    </time>
+                    <span class="post-read-time">{post.readingTime}</span>
+                    {post.entry.data.rating !== undefined && (
+                      <span class="post-rating">[{post.entry.data.rating}/10]</span>
+                    )}
+                    {post.entry.data.mood && (
+                      <span class="post-mood">mood: {post.entry.data.mood}</span>
+                    )}
+                  </div>
+                  <h3 class="post-row-title">
+                    <a href={post.url}>{post.entry.data.title}</a>
+                  </h3>
+                  {(post.entry.data.tldr || post.entry.data.description) && (
+                    <p class="post-row-desc">
+                      {post.entry.data.tldr || post.entry.data.description}
+                    </p>
+                  )}
+                  {post.entry.data.tags.length > 0 && (
+                    <div class="post-row-tags">
+                      {post.entry.data.tags.map((tag) => (
+                        <span class="tag-chip">#{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {totalPages > 1 && (
+          <div class="pagination-bar" id="pagination-controls" data-total-pages={totalPages}>
+            <button type="button" class="page-btn" id="btn-prev-page" disabled>
+              {labels.prevPage}
+            </button>
+            <span class="page-indicator">
+              {labels.pageInfo} <span id="current-page-num">1</span> / {totalPages}
+            </span>
+            <button type="button" class="page-btn" id="btn-next-page">
+              {labels.nextPage}
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+
+    {/* Right Sticky Categories Sidebar */}
+    <CategoriesSidebar lang={lang} categories={allCategories} activeCategory={category.id} />
+  </div>
+
+  {totalPages > 1 && (
+    <script>
+      const list = document.getElementById('paginated-posts-list');
+      const controls = document.getElementById('pagination-controls');
+      const prevBtn = document.getElementById('btn-prev-page') as HTMLButtonElement | null;
+      const nextBtn = document.getElementById('btn-next-page') as HTMLButtonElement | null;
+      const pageNumEl = document.getElementById('current-page-num');
+
+      if (list && controls && prevBtn && nextBtn && pageNumEl) {
+        const totalPages = Number(controls.dataset.totalPages || '1');
+        let currentPage = 1;
+
+        function renderPage(page: number) {
+          currentPage = page;
+          const items = list!.querySelectorAll<HTMLElement>('.post-list-row');
+          items.forEach((item) => {
+            const itemPage = Number(item.dataset.page || '1');
+            item.style.display = itemPage === currentPage ? '' : 'none';
+          });
+          pageNumEl!.textContent = String(currentPage);
+          prevBtn!.disabled = currentPage <= 1;
+          nextBtn!.disabled = currentPage >= totalPages;
+          list!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        prevBtn.addEventListener('click', () => {
+          if (currentPage > 1) renderPage(currentPage - 1);
+        });
+
+        nextBtn.addEventListener('click', () => {
+          if (currentPage < totalPages) renderPage(currentPage + 1);
+        });
+      }
+    </script>
+  )}
+</LayoutGlobal>

@@ -1,0 +1,20 @@
+---
+import CategoryIndexView from '../../../../components/blog/CategoryIndexView.astro';
+import { getCategories, type EnrichedCategory } from '../../../../lib/blog';
+
+export async function getStaticPaths() {
+  const categories = await getCategories('en');
+  return categories.map((cat) => ({
+    params: { category: cat.id },
+    props: { category: cat },
+  }));
+}
+
+interface Props {
+  category: EnrichedCategory;
+}
+
+const { category } = Astro.props;
+---
+
+<CategoryIndexView lang="en" category={category} />

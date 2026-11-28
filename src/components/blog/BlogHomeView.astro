@@ -1,0 +1,179 @@
+---
+/**
+ * BlogHomeView Component
+ * Matches Layout-{lang}-blog-index.png wireframe:
+ * - Left Main Column:
+ *   - Top Box: Avatar + Bio (Markdown) + Post Statistics Widgets
+ *   - Optional Highlights Box (Featured posts / albums)
+ *   - Bottom Box: Recent Posts List (max 10) with titles & metadata
+ * - Right Sticky Sidebar: Categories Navigation
+ */
+import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
+import CategoriesSidebar from './CategoriesSidebar.astro';
+import type { Lang } from '../../i18n/ui';
+import { siteConfig } from '../../config/site';
+import {
+  getBlogBio,
+  getCategories,
+  getFeaturedHighlights,
+  getBlogPosts,
+  getBlogStats,
+} from '../../lib/blog';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+
+const [bioEntry, categories, highlights, recentPosts, stats] = await Promise.all([
+  getBlogBio(lang),
+  getCategories(lang),
+  getFeaturedHighlights(lang, 4),
+  getBlogPosts(lang, { limit: 10 }),
+  getBlogStats(lang),
+]);
+
+const bioRendered = bioEntry ? await bioEntry.render() : null;
+
+const labels = {
+  pt: {
+    title: 'Blog | Bagi-sh',
+    totalPosts: 'posts',
+    totalCats: 'categorias',
+    latestPost: 'último post',
+    highlightsHeading: '// destaques',
+    recentHeading: '// publicações recentes',
+    emptyPosts: 'nenhuma publicação encontrada ainda.',
+    none: 'n/a',
+  },
+  en: {
+    title: 'Blog | Bagi-sh',
+    totalPosts: 'posts',
+    totalCats: 'categories',
+    latestPost: 'latest post',
+    highlightsHeading: '// highlights',
+    recentHeading: '// recent posts',
+    emptyPosts: 'no posts published yet.',
+    none: 'n/a',
+  },
+}[lang];
+---
+
+<LayoutGlobal title={labels.title} lang={lang}>
+  <div class="blog-shell">
+    <div class="blog-main">
+      {/* Top Box: Photo + Bio + Post Stats Widgets */}
+      <section class="tui-panel blog-bio-panel">
+        <div class="bio-top-row">
+          <div class="bio-avatar-wrap">
+            <img src={siteConfig.avatar} alt={siteConfig.username} class="bio-avatar" />
+          </div>
+          <div class="bio-content-wrap">
+            {bioEntry?.data.heading && <h1 class="bio-heading">{bioEntry.data.heading}</h1>}
+            {bioRendered && (
+              <div class="reading-measure">
+                <bioRendered.Content />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div class="stats-bar">
+          <span class="stat-chip">
+            <span class="stat-label">{labels.totalPosts}:</span> {stats.totalPosts}
+          </span>
+          <span class="stat-chip">
+            <span class="stat-label">{labels.totalCats}:</span> {stats.totalCategories}
+          </span>
+          <span class="stat-chip">
+            <span class="stat-label">{labels.latestPost}:</span>{' '}
+            {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : labels.none}
+          </span>
+          {bioEntry?.data.status && (
+            <span class="stat-chip stat-status">
+              {bioEntry.data.status}
+            </span>
+          )}
+        </div>
+      </section>
+
+      {/* Optional Highlights Block (e.g. Favorite Albums) */}
+      {highlights.length > 0 && (
+        <section class="tui-panel blog-highlights-panel">
+          <h2 class="panel-heading">{labels.highlightsHeading}</h2>
+          <div class="highlights-grid">
+            {highlights.map((item) => (
+              <article class="highlight-card">
+                <div class="highlight-meta">
+                  <span class="meta-cat">/{item.entry.data.category}</span>
+                  {item.entry.data.highlightType && (
+                    <span class="meta-type">[{item.entry.data.highlightType}]</span>
+                  )}
+                  {item.entry.data.rating !== undefined && (
+                    <span class="meta-rating">{item.entry.data.rating}/10</span>
+                  )}
+                </div>
+                <h3 class="highlight-title">
+                  <a href={item.url}>{item.entry.data.title}</a>
+                </h3>
+                {item.entry.data.albumInfo && (
+                  <p class="album-meta">
+                    {item.entry.data.albumInfo.artist} — {item.entry.data.albumInfo.album}
+                    {item.entry.data.albumInfo.year ? ` (${item.entry.data.albumInfo.year})` : ''}
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Bottom Box: Recent Posts List (max 10) */}
+      <section class="tui-panel blog-posts-panel">
+        <h2 class="panel-heading">{labels.recentHeading}</h2>
+        {recentPosts.length === 0 ? (
+          <p class="empty-msg">{labels.emptyPosts}</p>
+        ) : (
+          <ul class="posts-list">
+            {recentPosts.map((post) => (
+              <li class="post-list-row">
+                <div class="post-row-top">
+                  <time datetime={post.entry.data.pubDate.toISOString()} class="post-date">
+                    {post.entry.data.pubDate.toLocaleDateString(locale)}
+                  </time>
+                  <a href={`/${lang}/blog/${post.entry.data.category}/`} class="post-cat-badge">
+                    /{post.entry.data.category}
+                  </a>
+                  <span class="post-read-time">{post.readingTime}</span>
+                  {post.entry.data.rating !== undefined && (
+                    <span class="post-rating">[{post.entry.data.rating}/10]</span>
+                  )}
+                </div>
+                <h3 class="post-row-title">
+                  <a href={post.url}>{post.entry.data.title}</a>
+                </h3>
+                {(post.entry.data.tldr || post.entry.data.description) && (
+                  <p class="post-row-desc">
+                    {post.entry.data.tldr || post.entry.data.description}
+                  </p>
+                )}
+                {post.entry.data.tags.length > 0 && (
+                  <div class="post-row-tags">
+                    {post.entry.data.tags.map((tag) => (
+                      <span class="tag-chip">#{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+
+    {/* Right Sticky Categories Sidebar */}
+    <CategoriesSidebar lang={lang} categories={categories} />
+  </div>
+</LayoutGlobal>
