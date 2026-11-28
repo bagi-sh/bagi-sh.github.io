@@ -7,6 +7,8 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro check && astro build",
+    "build:fast": "astro build",
+    "build:fresh": "FORCE_REFRESH_DOCS=1 astro check && FORCE_REFRESH_DOCS=1 astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
