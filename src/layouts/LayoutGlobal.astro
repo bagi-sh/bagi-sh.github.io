@@ -18,7 +18,7 @@ import { getLangFromUrl, type Lang } from '../i18n/ui';
 import '../styles/global.css';
 import KonamiEasteregg from '../components/KonamiEasteregg.astro'
 
- interface Props {
+interface Props {
   title?: string;
   description?: string;
   lang?: Lang;
@@ -30,7 +30,7 @@ const {
   title = 'Bagi-sh',
   description = 'Blog e portifolio.',
   switchedPath,
-} = Astro.props;
+} = Astro.props as Props;
 ---
 
 <!DOCTYPE html>

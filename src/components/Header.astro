@@ -2,8 +2,11 @@
 /**
  * Header Component
  * Renders branding and navigation links with dynamic language toggle.
+ * Uses centralized navigation config and automated path mirroring.
  */
-import { useTranslations, type Lang } from '../i18n/ui';
+import type { Lang } from '../i18n/ui';
+import { getResolvedHeaderNav, getSwitchLanguageTarget } from '../lib/navigation';
+import { siteConfig } from '../config/site';
 
 interface Props {
   lang: Lang;
@@ -11,45 +14,16 @@ interface Props {
 }
 
 const { lang, switchedPath: customSwitchedPath } = Astro.props;
-const t = useTranslations(lang);
 
-const targetLang: Lang = lang === 'pt' ? 'en' : 'pt';
 const targetLabel = lang === 'pt' ? 'EN' : 'PT';
-
 const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY;
 const usernameFm = import.meta.env.PUBLIC_LASTFM_USERNAME;
 
-// Correct path per language
-const projectPath = lang === 'pt' ? '/pt/projects/syncdap/' : '/en/projects/syncdap/';
-const docPath = lang === 'pt' ? '/pt/docs/' : '/en/docs/';
+// Resolved navigation items with active detection
+const navLinks = getResolvedHeaderNav(Astro.url.pathname, lang);
 
 // Smart language switch calculation
-let switchedPath = customSwitchedPath;
-
-if (!switchedPath) {
-  const currentPath = Astro.url.pathname;
-  
-  const routeMap: Record<string, string> = {
-    '/pt/': '/en/',
-    '/en/': '/pt/',
-    '/pt/feed/': '/en/feed/',
-    '/en/feed/': '/pt/feed/',
-    '/pt/projects/syncdap/': '/en/projects/syncdap/',
-    '/en/projects/syncdap/': '/pt/projects/syncdap/',
-    '/pt/docs/': '/en/docs/',
-    '/en/docs/': '/pt/docs/',
-  };
-
-  const normalizedPath = currentPath.endsWith('/') ? currentPath : `${currentPath}/`;
-
-  if (routeMap[normalizedPath]) {
-    switchedPath = routeMap[normalizedPath];
-  } else if (normalizedPath.includes(`/${lang}/`)) {
-    switchedPath = normalizedPath.replace(`/${lang}/`, `/${targetLang}/`);
-  } else {
-    switchedPath = `/${targetLang}/`;
-  }
-}
+const switchedPath = customSwitchedPath || getSwitchLanguageTarget(Astro.url.pathname, lang);
 ---
 
 <header class="site-header">
@@ -76,7 +50,7 @@ if (!switchedPath) {
 </script>
   <div class="header-container">
     <div class="header-left">
-      <a href={`/${lang}/`} class="site-logo"> Bagi-sh</a>
+      <a href={`/${lang}/`} class="site-logo"> {siteConfig.name}</a>
       <div 
         id="lastfm-widget" 
         class="lastfm-container" 
@@ -89,11 +63,15 @@ if (!switchedPath) {
     </div>
     
     <nav class="site-nav">
-      <a href={`/${lang}/`}>{t('nav.home')}</a>
-      <a href={`/${lang}/feed/`}>{t('nav.feed')}</a>
-      <a href={projectPath}>{t('nav.projects')}</a>
-      <a href={docPath}>{t('nav.docs')}</a>
-      <a href={switchedPath} class="lang-switch">{targetLabel}</a>
+      {navLinks.map((item) => (
+        <a 
+          href={item.href} 
+          class:list={[{ 'is-active': item.isActive }]}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a href={switchedPath} class="lang-switch" title={`Switch to ${targetLabel}`}>{targetLabel}</a>
     </nav>
   </div>
 </header>

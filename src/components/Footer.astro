@@ -4,6 +4,7 @@
  * Minimal static footer element.
  */
 import { useTranslations, type Lang } from '../i18n/ui';
+import { siteConfig } from '../config/site';
 
 interface Props {
   lang: Lang;
@@ -14,5 +15,5 @@ const t = useTranslations(lang);
 ---
 
 <footer class="site-footer">
-  <p>&copy; {new Date().getFullYear()} Bagi-sh.com. {t('footer.rights')}</p>
+  <p>&copy; {new Date().getFullYear()} {siteConfig.name}.com. {t('footer.rights')}</p>
 </footer>

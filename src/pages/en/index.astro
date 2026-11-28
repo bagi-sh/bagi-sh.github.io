@@ -1,83 +1,67 @@
 ---
 /**
  * English Landing Page Hub / Linktree
+ * Driven by centralized configuration (siteConfig, navigation, i18n).
  */
+import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import WeeklyStats from '../../components/WeeklyStats.astro';
 import MatrixBg from '../../components/MatrixBg.astro';
-import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
+import { siteConfig } from '../../config/site';
+import { getResolvedHubCards, getExternalLinks, getSectionMeta } from '../../lib/navigation';
 
-const externalLinks = [
-  {
-    name: 'GitHub',
-    url: 'https://github.com/bagi-sh',
-    icon: '/icons/github.svg',
-  },
-  {
-  name: 'Last.fm',
-    url: 'https://www.last.fm/user/nerokkj',
-    icon: '/icons/lastfm.svg',
-  },
-  {
-    name: 'Email',
-    url: 'mailto:bagi.aq@proton.me',
-    icon: '/icons/email.svg',
-  },
-];
+const lang = 'en';
+const hubCards = getResolvedHubCards(lang);
+const externalLinks = getExternalLinks();
+const hubMeta = getSectionMeta('hub', lang);
+const socialsMeta = getSectionMeta('socials', lang);
 ---
 
-<LayoutGlobal title="Bagi-sh | Low-Level Programming, Software Archtiture & Security" lang="en">
-<MatrixBg/>
-<section class="hero-section scroll-reveal">
-  <div class="avatar-container">
-    <img src="/icons/avatar.png" alt="BAGI" class="profile-avatar" />
-  </div>
-  <div class="hero-bio">
-    <h1 class="username">BAGI</h1>
-    <span class="handle">@bagi-sh</span>
-    <p class="description">
-      Low-level Programming, Cybersecurity & Software Archtiture.
-    </p>
-  </div>
-</section>
-   <!-- why have sm ways to comment in html? -->
-
-  <section class="hub-nav-section scroll-reveal">
-    <div class="section-desc">
-      <h2 class="section-title">Navigation Hub</h2>
-      <p>
-        Internal documentation, project logs, low-level technical notes, and microblog posts.
+<LayoutGlobal title={siteConfig.titles[lang]} lang={lang}>
+  <MatrixBg />
+  
+  <section class="hero-section scroll-reveal">
+    <div class="avatar-container">
+      <img src={siteConfig.avatar} alt={siteConfig.username} class="profile-avatar" />
+    </div>
+    <div class="hero-bio">
+      <h1 class="username">{siteConfig.username}</h1>
+      <span class="handle">{siteConfig.handle}</span>
+      <p class="description">
+        {siteConfig.bios[lang]}
       </p>
     </div>
+  </section>
+
+  <!-- Section B: Internal Navigation Hub -->
+  <section class="hub-nav-section scroll-reveal">
+    <div class="section-desc">
+      <h2 class="section-title">{hubMeta.title}</h2>
+      <p>{hubMeta.description}</p>
+    </div>
 
     <div class="cards-group">
-      <a href="/en/feed/" class="hub-card">
-        <div class="card-left">
-          <img src="/icons/feed.svg" alt="Feed" class="card-icon" />
-          <span>Microblog Feed</span>
-        </div>
-        <span class="ext-icon">&rarr;</span>
-      </a>
-      <a href="/en/projects/syncdap/" class="hub-card">
-        <div class="card-left">
-          <img src="/icons/folder.svg" alt="Projects" class="card-icon" />
-          <span>Projects Portfolio</span>
-        </div>
-        <span class="ext-icon">&rarr;</span>
-      </a>
-      <a href="/en/docs/" class="hub-card">
-        <div class="card-left">
-          <img src="/icons/book.svg" alt="Docs" class="card-icon" />
-          <span>Technical Documentation</span>
-        </div>
-        <span class="ext-icon">&rarr;</span>
-      </a>
+      {hubCards.map((card) => (
+        <a href={card.href} class="hub-card">
+          <div class="card-left">
+            <img src={card.icon} alt={card.label} class="card-icon" />
+            <span>{card.label}</span>
+          </div>
+          <span class="ext-icon">&rarr;</span>
+        </a>
+      ))}
     </div>
-  </section>
-  <!-- Section C: Social & Contact Links -->
-<section class="external-links-section scroll-reveal">
+  </section> 
+
+  <!-- Section C: Social & Contact Links (External) -->
+  <section class="external-links-section scroll-reveal">
     <div class="cards-group">
-      {externalLinks.map(link => (
-        <a href={link.url} target="_blank" rel="noopener noreferrer" class="external-link-card">
+      {externalLinks.map((link) => (
+        <a 
+          href={link.url} 
+          target={link.target || '_self'} 
+          rel={link.rel || undefined} 
+          class="external-link-card"
+        >
           <div class="card-left">
             <img src={link.icon} alt={link.name} class="card-icon" />
             <span>{link.name}</span>
@@ -88,13 +72,11 @@ const externalLinks = [
     </div>
 
     <div class="section-desc">
-      <h2 class="section-title">Connect &amp; Socials</h2>
-      <p>
-        Public profiles, GitHub repositories, Last.fm scrobbles, and direct communication channels.
-      </p>
+      <h2 class="section-title">{socialsMeta.title}</h2>
+      <p>{socialsMeta.description}</p>
     </div>
   </section>
-  <WeeklyStats/>
+
 <!-- 
 ⠀⠀⠀⠀⠀⠀⣀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣷⣶⣶⣶⣶⣶⣶⣤⣄⣀⣀⣀⣀⣀⡀⠀⠀⠀
@@ -110,15 +92,14 @@ const externalLinks = [
 ⠀⠀⠀⠀⠀⠈⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀
 this is "Bereguejoson". Dont touch -->
-
-<script>
+  <script>
     const observerOptions = {
       root: null,
-      threshold: 0.1
+      threshold: 0.1,
     };
 
     const observer = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
           obs.unobserve(entry.target);
@@ -127,46 +108,9 @@ this is "Bereguejoson". Dont touch -->
     }, observerOptions);
 
     document.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+      document.querySelectorAll('.scroll-reveal').forEach((el) => observer.observe(el));
     });
-</script>
+  </script>
 
-  </LayoutGlobal>
-<style is:global>
-  /* Define fundo preto puro na raiz sem vazar o fundo branco do navegador */
-  html, body {
-    background-color: #050505CC !important;
-    margin: 0;
-    padding: 0;
-  }
-
-  /* Garante o fundo do Header */
-  .site-header, header, .header-container {
-    background-color: #050505; 
-    position: relative;
-    z-index: 10;
-  }
-
-  /* Bloco Hero */
-  .hero-section {
-    background-color: #080808;
-    position: relative;
-    z-index: 2;
-  }
-
-  /* Blocos laterais de descrição (Navigation Hub / Connect & Socials) */
-  .section-desc {
-    background-color: #080808;
-    border: 1px solid #1a1a1a;
-    padding: 1.2rem;
-    position: relative;
-    z-index: 2;
-  }
-
-  /* Cards dos links */
-  .hub-card, .external-link-card {
-    background-color: #0a0a0a;
-    position: relative;
-    z-index: 2;
-  }
-</style>
+  <WeeklyStats />
+</LayoutGlobal>
