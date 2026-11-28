@@ -1290,3 +1290,52 @@ h6 {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   404 Terminal & Chaos Easter Egg Effects
+   ========================================= */
+.terminal-output .command-response {
+  white-space: pre-wrap;
+}
+
+.prompt.is-root {
+  color: var(--accent-warn, #ff5555);
+}
+
+/* Intentional Chaos States (activated via sudo in 404 terminal) */
+html.chaos-no-fonts body,
+html.chaos-no-fonts * {
+  font-family: "Comic Sans MS", "Papyrus", "Times New Roman", serif !important;
+  letter-spacing: 0.04em;
+}
+
+html.chaos-no-images img {
+  border: 2px dashed var(--accent-warn, #ff5555) !important;
+  background-color: #1a0505 !important;
+  color: var(--accent-warn, #ff5555) !important;
+  font-size: 0.7rem !important;
+  min-height: 48px;
+  padding: 0.4rem;
+  transform: rotate(-3deg);
+}
+
+html.chaos-skew-layout .tui-panel,
+html.chaos-skew-layout .hero-section,
+html.chaos-skew-layout .hub-card,
+html.chaos-skew-layout .external-link-card,
+html.chaos-skew-layout .section-desc,
+html.chaos-skew-layout .sidebar-box {
+  transform: rotate(-1.2deg) translateX(6px);
+  border-color: var(--accent-warn, #ff5555) !important;
+}
+
+html.chaos-skew-layout .tui-panel:nth-child(even),
+html.chaos-skew-layout .hub-card:nth-child(even),
+html.chaos-skew-layout .external-link-card:nth-child(even) {
+  transform: rotate(1.6deg) translateX(-10px);
+}
+
+html.chaos-broken-api .lastfm-container {
+  border-color: var(--accent-warn, #ff5555) !important;
+  color: var(--accent-warn, #ff5555) !important;
+}
