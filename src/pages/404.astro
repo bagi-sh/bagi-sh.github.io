@@ -91,7 +91,7 @@ const erros = [
   </div>
 
   <div class="input-line">
-    <span class="prompt">visitor@bagi-sh:~$</span>
+    <span id="cli-prompt" class="prompt">visitor@bagi-sh:~$</span>
     <input 
       type="text" 
       id="cli-input" 
@@ -104,14 +104,34 @@ const erros = [
 </div>
 
 <script>
-  import { commands, executeCommand } from '../lib/cli-engine.ts';
+  import { commands, executeCommand } from '../lib/cli-engine';
+  import { applyChaosToDocument, hasSudo } from '../lib/chaos';
 
   const inputEl = document.getElementById('cli-input') as HTMLInputElement | null;
   const outputEl = document.getElementById('terminal-output') as HTMLDivElement | null;
+  const promptEl = document.getElementById('cli-prompt') as HTMLSpanElement | null;
 
   // Estado do Histórico de Comandos
   const history: string[] = [];
   let historyIndex = -1;
+
+  function getPromptText(): string {
+    return hasSudo() ? 'root@bagi-sh:~#' : 'visitor@bagi-sh:~$';
+  }
+
+  function syncPrompt(): void {
+    if (promptEl) {
+      promptEl.textContent = getPromptText();
+      promptEl.classList.toggle('is-root', hasSudo());
+    }
+  }
+
+  syncPrompt();
+  window.addEventListener('bagi:sudo-granted', () => {
+    syncPrompt();
+    appendLine('[+] sudo session unlocked. Prompt escalated to root.', 'command-response');
+    scrollToBottom();
+  });
 
   if (inputEl && outputEl) {
     // Manter foco no input se o usuário clicar no terminal
@@ -120,22 +140,31 @@ const erros = [
     inputEl.addEventListener('keydown', (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
         const rawValue = inputEl.value;
-        
+        const currentPrompt = getPromptText();
+
+        // Renderizar a linha digitada pelo usuário no buffer do terminal
+        appendLine(`${currentPrompt} ${rawValue}`, 'prompt-echo');
+
+        // Processar execução através do módulo TS
+        const result = executeCommand(rawValue, commands, { history });
+
         if (rawValue.trim() !== '') {
           history.push(rawValue);
           historyIndex = history.length;
         }
 
-        // Renderizar a linha digitada pelo usuário no buffer do terminal
-        appendLine(`visitor@bagi-sh:~$ ${rawValue}`, 'prompt-echo');
-
-        // Processar execução através do módulo TS
-        const result = executeCommand(rawValue, commands);
-
         if (result.isClearCommand) {
           outputEl.innerHTML = '';
         } else if (result.output) {
           appendLine(result.output, 'command-response');
+        }
+
+        if (result.shouldApplyChaos) {
+          applyChaosToDocument();
+        }
+
+        if (result.shouldReload) {
+          setTimeout(() => window.location.reload(), 700);
         }
 
         inputEl.value = '';
