@@ -35,7 +35,7 @@ export const headerNavItems: NavItem[] = [
   },
   {
     id: 'projects',
-    getPath: (lang) => `/${lang}/projects/syncdap/`,
+    getPath: (lang) => `/${lang}/projects/`,
     labels: { pt: 'Projetos', en: 'Projects' },
   },
   {
@@ -58,7 +58,7 @@ export const hubNavItems: HubCardItem[] = [
   {
     id: 'projects',
     icon: '/icons/folder.svg',
-    getPath: (lang) => `/${lang}/projects/syncdap/`,
+    getPath: (lang) => `/${lang}/projects/`,
     labels: {
       pt: 'Portfólio de Projetos',
       en: 'Projects Portfolio',
