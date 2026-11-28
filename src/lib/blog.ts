@@ -4,7 +4,7 @@
  * blog posts, categories, bio, and highlight blocks from Astro Content Collections.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
-import type { Lang } from '../i18n/ui';
+import { useTranslations, type Lang } from '../i18n/ui';
 
 export type BlogEntry = CollectionEntry<'blog'>;
 export type CategoryEntry = CollectionEntry<'categories'>;
@@ -51,10 +51,11 @@ export interface EnrichedCategory {
  * Estimates reading time in minutes from raw markdown body.
  */
 export function calculateReadingTime(body: string, lang: Lang): string {
+  const t = useTranslations(lang);
   const wordsPerMinute = 200;
   const words = body.trim().split(/\s+/).length;
   const minutes = Math.max(1, Math.ceil(words / wordsPerMinute));
-  return lang === 'pt' ? `${minutes} min de leitura` : `${minutes} min read`;
+  return `${minutes} ${t('blog.minRead')}`;
 }
 
 /**

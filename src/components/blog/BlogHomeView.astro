@@ -10,7 +10,7 @@
  */
 import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import CategoriesSidebar from './CategoriesSidebar.astro';
-import type { Lang } from '../../i18n/ui';
+import { getLocale, useTranslations, type Lang } from '../../i18n/ui';
 import { siteConfig } from '../../config/site';
 import {
   getBlogBio,
@@ -25,7 +25,8 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+const t = useTranslations(lang);
+const locale = getLocale(lang);
 
 const [bioEntry, categories, highlights, recentPosts, stats] = await Promise.all([
   getBlogBio(lang),
@@ -36,32 +37,9 @@ const [bioEntry, categories, highlights, recentPosts, stats] = await Promise.all
 ]);
 
 const bioRendered = bioEntry ? await bioEntry.render() : null;
-
-const labels = {
-  pt: {
-    title: 'Blog | Bagi-sh',
-    totalPosts: 'posts',
-    totalCats: 'categorias',
-    latestPost: 'último post',
-    highlightsHeading: '// destaques',
-    recentHeading: '// publicações recentes',
-    emptyPosts: 'nenhuma publicação encontrada ainda.',
-    none: 'n/a',
-  },
-  en: {
-    title: 'Blog | Bagi-sh',
-    totalPosts: 'posts',
-    totalCats: 'categories',
-    latestPost: 'latest post',
-    highlightsHeading: '// highlights',
-    recentHeading: '// recent posts',
-    emptyPosts: 'no posts published yet.',
-    none: 'n/a',
-  },
-}[lang];
 ---
 
-<LayoutGlobal title={labels.title} lang={lang}>
+<LayoutGlobal title={t('blog.metaTitle')} lang={lang}>
   <div class="blog-shell">
     <div class="blog-main">
       {/* Top Box: Photo + Bio + Post Stats Widgets */}
@@ -82,14 +60,14 @@ const labels = {
 
         <div class="stats-bar">
           <span class="stat-chip">
-            <span class="stat-label">{labels.totalPosts}:</span> {stats.totalPosts}
+            <span class="stat-label">{t('blog.totalPosts')}:</span> {stats.totalPosts}
           </span>
           <span class="stat-chip">
-            <span class="stat-label">{labels.totalCats}:</span> {stats.totalCategories}
+            <span class="stat-label">{t('blog.totalCats')}:</span> {stats.totalCategories}
           </span>
           <span class="stat-chip">
-            <span class="stat-label">{labels.latestPost}:</span>{' '}
-            {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : labels.none}
+            <span class="stat-label">{t('blog.latestPost')}:</span>{' '}
+            {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : t('blog.none')}
           </span>
           {bioEntry?.data.status && (
             <span class="stat-chip stat-status">
@@ -102,7 +80,7 @@ const labels = {
       {/* Optional Highlights Block (e.g. Favorite Albums) */}
       {highlights.length > 0 && (
         <section class="tui-panel blog-highlights-panel">
-          <h2 class="panel-heading">{labels.highlightsHeading}</h2>
+          <h2 class="panel-heading">{t('blog.highlightsHeading')}</h2>
           <div class="highlights-grid">
             {highlights.map((item) => (
               <article class="highlight-card">
@@ -132,9 +110,9 @@ const labels = {
 
       {/* Bottom Box: Recent Posts List (max 10) */}
       <section class="tui-panel blog-posts-panel">
-        <h2 class="panel-heading">{labels.recentHeading}</h2>
+        <h2 class="panel-heading">{t('blog.recentHeading')}</h2>
         {recentPosts.length === 0 ? (
-          <p class="empty-msg">{labels.emptyPosts}</p>
+          <p class="empty-msg">{t('blog.emptyPosts')}</p>
         ) : (
           <ul class="posts-list">
             {recentPosts.map((post) => (

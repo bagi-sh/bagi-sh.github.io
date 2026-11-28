@@ -1,6 +1,10 @@
 ---
 // src/components/WeeklyStats.astro
 import { getWeeklyStats } from '../lib/lastfm-week-stats.ts';
+import { getLangFromUrl, useTranslations } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 
 const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY || '';
 const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
@@ -14,7 +18,7 @@ const stats = await getWeeklyStats(username, apiKey);
     
     <!-- TOP ARTISTAS -->
     <div class="stats-column">
-      <h3 class="column-title">:: TOP 3 ARTISTS</h3>
+      <h3 class="column-title">{t('weeklyStats.topArtists')}</h3>
       <ul class="stats-list">
         {stats.artists.map((artist, idx) => (
           <li>
@@ -30,7 +34,7 @@ const stats = await getWeeklyStats(username, apiKey);
 
     <!-- TOP ÁLBUNS -->
     <div class="stats-column">
-      <h3 class="column-title">:: TOP 3 ALBUMS</h3>
+      <h3 class="column-title">{t('weeklyStats.topAlbums')}</h3>
       <ul class="stats-list">
         {stats.albums.map((album, idx) => (
           <li>
@@ -46,7 +50,7 @@ const stats = await getWeeklyStats(username, apiKey);
 
     <!-- TOP MÚSICAS -->
     <div class="stats-column">
-      <h3 class="column-title">:: TOP 3 TRACKS</h3>
+      <h3 class="column-title">{t('weeklyStats.topTracks')}</h3>
       <ul class="stats-list">
         {stats.tracks.map((track, idx) => (
           <li>

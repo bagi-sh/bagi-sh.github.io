@@ -1,20 +1,23 @@
 ---
 import LayoutGlobal from '../../../layouts/LayoutGlobal.astro';
 import { projects } from '../../../data/projects';
+import { useTranslations } from '../../../i18n/ui';
+
+const lang = 'en';
+const t = useTranslations(lang);
 ---
 
 <LayoutGlobal
-  title="Projects | Bagi-sh"
-  description="Open-source projects by bagi-sh — tools, audio software, and experiments."
-  lang="en"
+  title={t('projects.metaTitle')}
+  description={t('projects.metaDesc')}
+  lang={lang}
   switchedPath="/pt/projects/"
 >
   <div class="projects-index-container">
     <header class="projects-index-header">
-      <h1 class="projects-title">:: PROJECTS</h1>
+      <h1 class="projects-title">{t('projects.heading')}</h1>
       <p class="projects-subtitle">
-        Open-source software and experiments. Click a project to view its README and overview,
-        or go straight to the documentation book.
+        {t('projects.subtitle')}
       </p>
     </header>
 
@@ -25,13 +28,13 @@ import { projects } from '../../../data/projects';
           <h2 class="project-title">{project.title}</h2>
           <p class="project-desc">{project.description}</p>
           <div class="project-card-actions">
-            <a href={`/en/projects/${project.slug}/`} class="btn-overview">
-              <span>Overview & README</span>
+            <a href={`/${lang}/projects/${project.slug}/`} class="btn-overview">
+              <span>{t('projects.overviewBtn')}</span>
               <span class="arrow">&rarr;</span>
             </a>
             {project.docs && (
-              <a href={`/en/doc/${project.slug}/`} class="btn-docs">
-                Read The Book
+              <a href={`/${lang}/doc/${project.slug}/`} class="btn-docs">
+                {t('projects.readBookBtn')}
               </a>
             )}
           </div>

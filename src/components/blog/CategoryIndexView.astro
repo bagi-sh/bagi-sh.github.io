@@ -9,7 +9,7 @@
  */
 import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import CategoriesSidebar from './CategoriesSidebar.astro';
-import type { Lang } from '../../i18n/ui';
+import { getLocale, useTranslations, type Lang } from '../../i18n/ui';
 import {
   getBlogPosts,
   getCategories,
@@ -23,7 +23,8 @@ interface Props {
 }
 
 const { lang, category } = Astro.props;
-const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+const t = useTranslations(lang);
+const locale = getLocale(lang);
 const PAGE_SIZE = 10;
 
 const [{ Content }, posts, allCategories, stats] = await Promise.all([
@@ -34,34 +35,9 @@ const [{ Content }, posts, allCategories, stats] = await Promise.all([
 ]);
 
 const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
-
-const labels = {
-  pt: {
-    introPrefix: 'o que você vai encontrar nessa categoria:',
-    totalPosts: 'posts na categoria',
-    latestPost: 'post mais recente',
-    postsHeading: `// publicações em /${category.id}`,
-    empty: 'nenhuma publicação nesta categoria ainda.',
-    none: 'n/a',
-    prevPage: '<- anterior',
-    nextPage: 'próxima ->',
-    pageInfo: 'página',
-  },
-  en: {
-    introPrefix: 'what you will find in this category:',
-    totalPosts: 'posts in category',
-    latestPost: 'latest post',
-    postsHeading: `// posts in /${category.id}`,
-    empty: 'no posts in this category yet.',
-    none: 'n/a',
-    prevPage: '<- prev',
-    nextPage: 'next ->',
-    pageInfo: 'page',
-  },
-}[lang];
 ---
 
-<LayoutGlobal title={`${category.entry.data.title} | Blog | Bagi-sh`} lang={lang}>
+<LayoutGlobal title={`${category.entry.data.title} | ${t('blog.metaTitle')}`} lang={lang}>
   <div class="blog-shell">
     <div class="blog-main">
       {/* Top Box: Category Title, Description, Metadata & Statistics */}
@@ -72,7 +48,7 @@ const labels = {
         </div>
 
         <p class="cat-intro-lead">
-          <span class="intro-prefix">{labels.introPrefix}</span> {category.entry.data.description}
+          <span class="intro-prefix">{t('blog.introPrefix')}</span> {category.entry.data.description}
         </p>
 
         {category.entry.data.whatToExpect.length > 0 && (
@@ -89,21 +65,21 @@ const labels = {
 
         <div class="stats-bar">
           <span class="stat-chip">
-            <span class="stat-label">{labels.totalPosts}:</span> {stats.totalPosts}
+            <span class="stat-label">{t('blog.postsInCat')}:</span> {stats.totalPosts}
           </span>
           <span class="stat-chip">
-            <span class="stat-label">{labels.latestPost}:</span>{' '}
-            {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : labels.none}
+            <span class="stat-label">{t('blog.latestPost')}:</span>{' '}
+            {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : t('blog.none')}
           </span>
         </div>
       </header>
 
       {/* Bottom Box: Paginated Posts List (10 per page) */}
       <section class="tui-panel blog-posts-panel">
-        <h2 class="panel-heading">{labels.postsHeading}</h2>
+        <h2 class="panel-heading">// /{category.id}</h2>
 
         {posts.length === 0 ? (
-          <p class="empty-msg">{labels.empty}</p>
+          <p class="empty-msg">{t('blog.emptyCat')}</p>
         ) : (
           <ul class="posts-list" id="paginated-posts-list">
             {posts.map((post, idx) => {
@@ -123,7 +99,7 @@ const labels = {
                       <span class="post-rating">[{post.entry.data.rating}/10]</span>
                     )}
                     {post.entry.data.mood && (
-                      <span class="post-mood">mood: {post.entry.data.mood}</span>
+                      <span class="post-mood">{t('blog.mood')}: {post.entry.data.mood}</span>
                     )}
                   </div>
                   <h3 class="post-row-title">
@@ -150,13 +126,13 @@ const labels = {
         {totalPages > 1 && (
           <div class="pagination-bar" id="pagination-controls" data-total-pages={totalPages}>
             <button type="button" class="page-btn" id="btn-prev-page" disabled>
-              {labels.prevPage}
+              {t('blog.prevPage')}
             </button>
             <span class="page-indicator">
-              {labels.pageInfo} <span id="current-page-num">1</span> / {totalPages}
+              {t('blog.pageInfo')} <span id="current-page-num">1</span> / {totalPages}
             </span>
             <button type="button" class="page-btn" id="btn-next-page">
-              {labels.nextPage}
+              {t('blog.nextPage')}
             </button>
           </div>
         )}
