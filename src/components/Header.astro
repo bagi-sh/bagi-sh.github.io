@@ -77,7 +77,7 @@ const switchedPath = customSwitchedPath || getSwitchLanguageTarget(Astro.url.pat
 </header>
 
 <script>
-  import { getNowPlaying } from '../lib/lastfm';
+  import { getNowPlaying } from '../lib/lastfm/now-playing';
 
   async function updateWidget(): Promise<void> {
     const container = document.getElementById('lastfm-widget');

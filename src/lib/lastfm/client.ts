@@ -1,0 +1,352 @@
+/**
+ * Client-Side Last.fm Stats Controller
+ * - Hydrates instantly from /data/lastfm-stats.json
+ * - Checks Last.fm user.getinfo playcount to detect staleness
+ * - Caches refreshed & on-demand periods (e.g. overall) in localStorage
+ */
+import {
+  fetchLastFmPeriodStats,
+  fetchLastFmUserInfo,
+  normalizeAlbumKey,
+  type LastFmAlbumStat,
+  type LastFmStatsBundle,
+  type PeriodStats,
+  type StatsPeriod,
+} from './core';
+
+const STORAGE_KEY = 'bagi_lastfm_stats_v1';
+
+interface LocalStorageCache {
+  totalScrobbles: number;
+  updatedAt: string;
+  periods: Partial<Record<StatsPeriod, PeriodStats>>;
+  reviewMap?: Record<string, { pt?: string; en?: string }>;
+}
+
+/**
+ * Resolves artist portrait at runtime via CORS-friendly iTunes Search API,
+ * falling back to the artist's top album cover from Last.fm.
+ */
+async function resolveArtistImageRuntime(
+  artistName: string,
+  fallbackAlbumImg: string
+): Promise<string> {
+  if (fallbackAlbumImg) return fallbackAlbumImg;
+
+  try {
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(artistName)}&entity=album&limit=1`;
+    const res = await fetch(url);
+    if (res.ok) {
+      const json = await res.json();
+      const art = json?.results?.[0]?.artworkUrl100;
+      if (art && typeof art === 'string') {
+        return art.replace('100x100bb', '300x300bb');
+      }
+    }
+  } catch {
+    // Ignore and use fallback
+  }
+  return '';
+}
+
+function readLocalCache(): LocalStorageCache | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as LocalStorageCache) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalCache(cache: LocalStorageCache): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
+  } catch {
+    // Storage full or unavailable
+  }
+}
+
+function buildReviewLookupFromBundle(bundle: LastFmStatsBundle): Map<string, { pt?: string; en?: string }> {
+  const map = new Map<string, { pt?: string; en?: string }>();
+  for (const periodKey of ['7day', '1month'] as const) {
+    const p = bundle.periods[periodKey];
+    if (!p) continue;
+    for (const alb of p.albums) {
+      if (alb.reviewUrls) {
+        map.set(normalizeAlbumKey(alb.artist, alb.name), alb.reviewUrls);
+      }
+    }
+  }
+  return map;
+}
+
+function attachReviewUrls(
+  albums: LastFmAlbumStat[],
+  reviewMap: Map<string, { pt?: string; en?: string }>
+): LastFmAlbumStat[] {
+  return albums.map((alb) => {
+    const found = reviewMap.get(normalizeAlbumKey(alb.artist, alb.name));
+    return found ? { ...alb, reviewUrls: found } : alb;
+  });
+}
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function initLastFmStatsPage(): void {
+  const root = document.getElementById('lastfm-stats-root');
+  if (!root) return;
+
+  const apiKey = root.dataset.apiKey || '';
+  const username = root.dataset.username || '';
+  const lang = (root.dataset.lang === 'en' ? 'en' : 'pt') as 'pt' | 'en';
+  const reviewLabel = root.dataset.reviewLabel || 'review';
+  const scrobblesLabel = root.dataset.scrobblesLabel || 'scrobbles';
+  const syncLabelLive = root.dataset.syncLive || 'synced';
+  const syncLabelCached = root.dataset.syncCached || 'cached';
+  const syncLabelFetching = root.dataset.syncFetching || 'fetching...';
+
+  const scrobblesEl = document.getElementById('lfm-total-scrobbles');
+  const artistsCountEl = document.getElementById('lfm-total-artists');
+  const syncStatusEl = document.getElementById('lfm-sync-status');
+
+  const albumsGridEl = document.getElementById('lfm-albums-grid');
+  const albumsListEl = document.getElementById('lfm-albums-list');
+  const artistsGridEl = document.getElementById('lfm-artists-grid');
+  const artistsListEl = document.getElementById('lfm-artists-list');
+  const tracksListEl = document.getElementById('lfm-tracks-list');
+  const filterBtns = root.querySelectorAll<HTMLButtonElement>('.period-filter-btn');
+
+  let activePeriod: StatsPeriod = '7day';
+  let staticBundle: LastFmStatsBundle | null = null;
+  let reviewMap = new Map<string, { pt?: string; en?: string }>();
+  let localCache = readLocalCache();
+  let remoteTotalScrobbles: number | null = null;
+
+  function setSyncStatus(text: string, isLive = false) {
+    if (!syncStatusEl) return;
+    syncStatusEl.textContent = text;
+    syncStatusEl.classList.toggle('is-live', isLive);
+  }
+
+  function renderPeriod(periodData: PeriodStats) {
+    // 1. Albums Grid (3x2) + Ordered List
+    if (albumsGridEl && albumsListEl) {
+      albumsGridEl.innerHTML = periodData.albums
+        .slice(0, 6)
+        .map((alb) => {
+          const imgHtml = alb.imageUrl
+            ? `<img src="${escapeHtml(alb.imageUrl)}" alt="${escapeHtml(alb.name)}" loading="lazy" />`
+            : `<div class="cover-fallback">${alb.rank}</div>`;
+          return `
+            <a href="${escapeHtml(alb.url)}" target="_blank" rel="noopener noreferrer" class="lfm-cover-tile" title="${escapeHtml(alb.name)} — ${escapeHtml(alb.artist)}">
+              ${imgHtml}
+              <span class="tile-rank">0${alb.rank}</span>
+            </a>
+          `;
+        })
+        .join('');
+
+      albumsListEl.innerHTML = periodData.albums
+        .slice(0, 6)
+        .map((alb) => {
+          const reviewUrl = alb.reviewUrls?.[lang] || alb.reviewUrls?.pt || alb.reviewUrls?.en;
+          const reviewLink = reviewUrl
+            ? ` <a href="${escapeHtml(reviewUrl)}" class="review-badge">[${escapeHtml(reviewLabel)} ->]</a>`
+            : '';
+          return `
+            <li class="lfm-rank-item">
+              <span class="rank-num">0${alb.rank}.</span>
+              <div class="rank-text">
+                <a href="${escapeHtml(alb.url)}" target="_blank" rel="noopener noreferrer" class="rank-title">${escapeHtml(alb.name)}</a>
+                <span class="rank-sub">${escapeHtml(alb.artist)} · ${alb.playcount} ${escapeHtml(scrobblesLabel)}${reviewLink}</span>
+              </div>
+            </li>
+          `;
+        })
+        .join('');
+    }
+
+    // 2. Artists Grid (3x2) + Ordered List
+    if (artistsGridEl && artistsListEl) {
+      artistsGridEl.innerHTML = periodData.artists
+        .slice(0, 6)
+        .map((art) => {
+          const imgHtml = art.imageUrl
+            ? `<img src="${escapeHtml(art.imageUrl)}" alt="${escapeHtml(art.name)}" loading="lazy" />`
+            : `<div class="cover-fallback">${escapeHtml(art.name.slice(0, 2))}</div>`;
+          return `
+            <a href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer" class="lfm-cover-tile" title="${escapeHtml(art.name)}">
+              ${imgHtml}
+              <span class="tile-rank">0${art.rank}</span>
+            </a>
+          `;
+        })
+        .join('');
+
+      artistsListEl.innerHTML = periodData.artists
+        .slice(0, 6)
+        .map(
+          (art) => `
+          <li class="lfm-rank-item">
+            <span class="rank-num">0${art.rank}.</span>
+            <div class="rank-text">
+              <a href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer" class="rank-title">${escapeHtml(art.name)}</a>
+              <span class="rank-sub">${art.playcount} ${escapeHtml(scrobblesLabel)}</span>
+            </div>
+          </li>
+        `
+        )
+        .join('');
+    }
+
+    // 3. Tracks List: {pos} {title} - {artist} | {scrobbles}
+    if (tracksListEl) {
+      tracksListEl.innerHTML = periodData.tracks
+        .slice(0, 6)
+        .map(
+          (trk) => `
+          <li class="lfm-track-row">
+            <span class="rank-num">0${trk.rank}.</span>
+            <a href="${escapeHtml(trk.url)}" target="_blank" rel="noopener noreferrer" class="track-link">${escapeHtml(trk.name)}</a>
+            <span class="track-sep">-</span>
+            <span class="track-artist">${escapeHtml(trk.artist)}</span>
+            <span class="track-sep">|</span>
+            <span class="track-plays">${trk.playcount} ${escapeHtml(scrobblesLabel)}</span>
+          </li>
+        `
+        )
+        .join('');
+    }
+  }
+
+  async function selectPeriod(period: StatsPeriod, forceRemote = false) {
+    activePeriod = period;
+    filterBtns.forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.period === period);
+    });
+
+    // Check if localStorage has fresher or on-demand data
+    const cachedPeriod = localCache?.periods?.[period];
+    const staticPeriod = period !== 'overall' ? staticBundle?.periods?.[period] : undefined;
+
+    const isLocalFresh =
+      cachedPeriod &&
+      (remoteTotalScrobbles === null ||
+        (localCache?.totalScrobbles ?? 0) >= remoteTotalScrobbles);
+
+    if (!forceRemote && isLocalFresh && cachedPeriod) {
+      renderPeriod({
+        ...cachedPeriod,
+        albums: attachReviewUrls(cachedPeriod.albums, reviewMap),
+      });
+      setSyncStatus(syncLabelCached, false);
+      return;
+    }
+
+    if (!forceRemote && staticPeriod && (remoteTotalScrobbles === null || (staticBundle?.profile.totalScrobbles ?? 0) >= remoteTotalScrobbles)) {
+      renderPeriod(staticPeriod);
+      setSyncStatus(syncLabelCached, false);
+      return;
+    }
+
+    // Fetch live from Last.fm
+    if (!apiKey || !username) return;
+    setSyncStatus(syncLabelFetching, false);
+
+    const liveData = await fetchLastFmPeriodStats(
+      username,
+      apiKey,
+      period,
+      6,
+      resolveArtistImageRuntime
+    );
+
+    if (liveData) {
+      const enriched: PeriodStats = {
+        ...liveData,
+        albums: attachReviewUrls(liveData.albums, reviewMap),
+      };
+
+      const nextScrobbles = remoteTotalScrobbles ?? staticBundle?.profile.totalScrobbles ?? 0;
+      localCache = {
+        totalScrobbles: nextScrobbles,
+        updatedAt: new Date().toISOString(),
+        periods: {
+          ...(localCache?.periods || {}),
+          [period]: enriched,
+        },
+      };
+      writeLocalCache(localCache);
+
+      if (activePeriod === period) {
+        renderPeriod(enriched);
+        setSyncStatus(syncLabelLive, true);
+      }
+    }
+  }
+
+  async function bootstrap() {
+    // 1. Load static JSON snapshot first for instant paint
+    try {
+      const res = await fetch('/data/lastfm-stats.json');
+      if (res.ok) {
+        staticBundle = (await res.json()) as LastFmStatsBundle;
+        reviewMap = buildReviewLookupFromBundle(staticBundle);
+
+        if (scrobblesEl && staticBundle.profile.totalScrobbles) {
+          scrobblesEl.textContent = staticBundle.profile.totalScrobbles.toLocaleString();
+        }
+        if (artistsCountEl && staticBundle.profile.artistCount) {
+          artistsCountEl.textContent = staticBundle.profile.artistCount.toLocaleString();
+        }
+      }
+    } catch {
+      // Static JSON unavailable; rely on localStorage or live fetch
+    }
+
+    // Render initial 7day immediately
+    await selectPeriod('7day');
+
+    // 2. Check Last.fm user.getinfo to see if static JSON is stale
+    if (apiKey && username) {
+      const remoteProfile = await fetchLastFmUserInfo(username, apiKey);
+      if (remoteProfile) {
+        remoteTotalScrobbles = remoteProfile.totalScrobbles;
+        if (scrobblesEl) {
+          scrobblesEl.textContent = remoteProfile.totalScrobbles.toLocaleString();
+        }
+        if (artistsCountEl && remoteProfile.artistCount) {
+          artistsCountEl.textContent = remoteProfile.artistCount.toLocaleString();
+        }
+
+        const knownScrobbles =
+          localCache?.periods?.[activePeriod] && localCache.totalScrobbles >= remoteProfile.totalScrobbles
+            ? localCache.totalScrobbles
+            : staticBundle?.profile.totalScrobbles ?? 0;
+
+        if (remoteProfile.totalScrobbles > knownScrobbles) {
+          await selectPeriod(activePeriod, true);
+        } else {
+          setSyncStatus(syncLabelLive, true);
+        }
+      }
+    }
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const period = btn.dataset.period as StatsPeriod;
+      if (period && period !== activePeriod) {
+        selectPeriod(period);
+      }
+    });
+  });
+
+  bootstrap();
+}

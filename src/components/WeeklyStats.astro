@@ -1,6 +1,6 @@
 ---
 // src/components/WeeklyStats.astro
-import { getWeeklyStats } from '../lib/lastfm-week-stats.ts';
+import { getWeeklyStats } from '../lib/lastfm/week-stats';
 import { getLangFromUrl, useTranslations } from '../i18n/ui';
 
 const lang = getLangFromUrl(Astro.url);
