@@ -48,6 +48,12 @@ const {
       <slot />
     </main>
   <script>
+    import { applyChaosToDocument } from '../lib/chaos';
+
+    // Apply persisted tab-scoped chaos effects (survives F5, resets on tab close)
+    applyChaosToDocument();
+    document.addEventListener('DOMContentLoaded', applyChaosToDocument);
+
     const asciiArt = `
      /\_/\\
     ( o.o )

@@ -1,20 +1,28 @@
-<div id="konami-overlay" class="hidden-overlay">
+<!-- Easter Egg Overlays:
+  1. Konami Code -> Grants sudo access for current tab session (sessionStorage)
+  2. Last.fm 5-Click -> Opens the meme overlay via 'bagi:show-meme' event
+-->
+<div id="easteregg-meme-overlay" class="hidden-overlay">
   <div class="overlay-content">
     <img src="/memes/davi.gif" alt="Easter Egg Meme" class="meme-gif" />
-    <p class="overlay-text">  CHEAT CODE ACTIVATED  </p>
+    <p class="overlay-text">CHEAT CODE ACTIVATED</p>
     <button id="close-overlay-btn">[ CLOSE ]</button>
   </div>
 </div>
 
-<!-- liked my eater egg? so, is joyful to hide this type of thin, i will try more -->
+<div id="sudo-toast" class="sudo-toast" role="status" aria-live="polite">
+  [+] root@bagi-sh: sudo privileges granted for this session.
+</div>
 
 <script>
+  import { grantSudo } from '../lib/chaos';
+
   const konamiCode = [
-    'ArrowUp', 'ArrowUp', 
-    'ArrowDown', 'ArrowDown', 
-    'ArrowLeft', 'ArrowRight', 
-    'ArrowLeft', 'ArrowRight', 
-    'b', 'a'
+    'ArrowUp', 'ArrowUp',
+    'ArrowDown', 'ArrowDown',
+    'ArrowLeft', 'ArrowRight',
+    'ArrowLeft', 'ArrowRight',
+    'b', 'a',
   ];
   let inputSequence: string[] = [];
 
@@ -23,19 +31,23 @@
     inputSequence = inputSequence.slice(-konamiCode.length);
 
     if (JSON.stringify(inputSequence) === JSON.stringify(konamiCode)) {
-      triggerEasterEgg();
+      grantSudo();
+      const toast = document.getElementById('sudo-toast');
+      if (toast) {
+        toast.classList.add('visible');
+        setTimeout(() => toast.classList.remove('visible'), 3500);
+      }
+      inputSequence = [];
     }
   });
 
-  function triggerEasterEgg() {
-    const overlay = document.getElementById('konami-overlay');
-    if (overlay) {
-      overlay.classList.add('active');
-    }
-  }
+  // Listen for 5-click Last.fm trigger to display the meme overlay
+  window.addEventListener('bagi:show-meme', () => {
+    document.getElementById('easteregg-meme-overlay')?.classList.add('active');
+  });
 
   document.getElementById('close-overlay-btn')?.addEventListener('click', () => {
-    document.getElementById('konami-overlay')?.classList.remove('active');
+    document.getElementById('easteregg-meme-overlay')?.classList.remove('active');
   });
 </script>
 
@@ -88,5 +100,23 @@
   #close-overlay-btn:hover {
     background-color: var(--accent-color, #00ff66);
     color: #000;
+  }
+
+  .sudo-toast {
+    display: none;
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 9999;
+    background-color: #050505;
+    border: 1px solid var(--accent-term, #00ff66);
+    color: var(--accent-term, #00ff66);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.85rem;
+  }
+
+  .sudo-toast.visible {
+    display: block;
   }
 </style>
