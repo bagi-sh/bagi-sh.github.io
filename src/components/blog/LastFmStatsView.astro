@@ -1,0 +1,121 @@
+---
+/**
+ * LastFmStatsView Component
+ * Matches Layout-lastfm-stats.png wireframe:
+ * - Left Main Column:
+ *   - Box 1: Title, Description, Total Scrobbles/Artists, Sync Indicator, Period Filters
+ *   - Box 2: Top 6 Albums (3x2 cover grid + ordered list with review cross-links)
+ *   - Box 3: Top 6 Artists (3x2 artist grid + ordered list)
+ *   - Box 4: Top Tracks list ({pos} {title} - {artist} | {scrobbles})
+ * - Right Sticky Sidebar: Categories Navigation
+ */
+import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
+import CategoriesSidebar from './CategoriesSidebar.astro';
+import { useTranslations, type Lang } from '../../i18n/ui';
+import { getCategories } from '../../lib/blog';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const categories = await getCategories(lang);
+
+const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY || '';
+const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
+---
+
+<LayoutGlobal title={t('lastfm.metaTitle')} lang={lang}>
+  <div
+    class="blog-shell"
+    id="lastfm-stats-root"
+    data-api-key={apiKey}
+    data-username={username}
+    data-lang={lang}
+    data-review-label={t('lastfm.reviewLink')}
+    data-scrobbles-label={t('lastfm.scrobbles')}
+    data-sync-live={t('lastfm.syncLive')}
+    data-sync-cached={t('lastfm.syncCached')}
+    data-sync-fetching={t('lastfm.syncFetching')}
+  >
+    <div class="blog-main">
+      {/* Box 1: Header, Profile Stats & Period Filter */}
+      <header class="tui-panel lfm-header-panel">
+        <div class="lfm-title-row">
+          <div>
+            <nav class="breadcrumb-nav">
+              <a href={`/${lang}/blog/`}>blog</a>
+              <span> / </span>
+              <a href={`/${lang}/blog/musics/`}>musics</a>
+              <span> / stats</span>
+            </nav>
+            <h1 class="lfm-page-title">{t('lastfm.title')}</h1>
+          </div>
+          <span class="stat-chip lfm-sync-badge" id="lfm-sync-status">
+            {t('lastfm.syncCached')}
+          </span>
+        </div>
+
+        <p class="lfm-subtitle">{t('lastfm.subtitle')}</p>
+
+        <div class="lfm-controls-bar">
+          <div class="lfm-profile-stats">
+            <span class="stat-chip">
+              <span class="stat-label">{t('lastfm.totalScrobbles')}:</span>{' '}
+              <strong id="lfm-total-scrobbles">—</strong>
+            </span>
+            <span class="stat-chip">
+              <span class="stat-label">{t('lastfm.totalArtists')}:</span>{' '}
+              <strong id="lfm-total-artists">—</strong>
+            </span>
+          </div>
+
+          <div class="lfm-filter-group" role="group" aria-label="Time period">
+            <button type="button" class="period-filter-btn is-active" data-period="7day">
+              {t('lastfm.period7d')}
+            </button>
+            <button type="button" class="period-filter-btn" data-period="1month">
+              {t('lastfm.period1m')}
+            </button>
+            <button type="button" class="period-filter-btn" data-period="overall">
+              {t('lastfm.periodAll')}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Box 2: Top 6 Albums (3x2 Grid + Ordered List with Review Links) */}
+      <section class="tui-panel lfm-section-panel">
+        <h2 class="panel-heading">{t('lastfm.topAlbums')}</h2>
+        <div class="lfm-split-layout">
+          <div class="lfm-covers-grid" id="lfm-albums-grid"></div>
+          <ol class="lfm-rank-list" id="lfm-albums-list"></ol>
+        </div>
+      </section>
+
+      {/* Box 3: Top 6 Artists (3x2 Grid + Ordered List) */}
+      <section class="tui-panel lfm-section-panel">
+        <h2 class="panel-heading">{t('lastfm.topArtists')}</h2>
+        <div class="lfm-split-layout">
+          <div class="lfm-covers-grid" id="lfm-artists-grid"></div>
+          <ol class="lfm-rank-list" id="lfm-artists-list"></ol>
+        </div>
+      </section>
+
+      {/* Box 4: Top Tracks List */}
+      <section class="tui-panel lfm-section-panel">
+        <h2 class="panel-heading">{t('lastfm.topTracks')}</h2>
+        <ol class="lfm-tracks-list" id="lfm-tracks-list"></ol>
+      </section>
+    </div>
+
+    {/* Right Sticky Categories Sidebar */}
+    <CategoriesSidebar lang={lang} categories={categories} activeCategory="musics" />
+  </div>
+
+  <script>
+    import { initLastFmStatsPage } from '../../lib/lastfm/client';
+    initLastFmStatsPage();
+  </script>
+</LayoutGlobal>

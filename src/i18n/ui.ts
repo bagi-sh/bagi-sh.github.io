@@ -60,6 +60,25 @@ export const ui = {
     'weeklyStats.topArtists': ':: top 3 artistas',
     'weeklyStats.topAlbums': ':: top 3 álbuns',
     'weeklyStats.topTracks': ':: top 3 faixas',
+
+    // Last.fm Profile Stats Page (/blog/musics/stats/)
+    'lastfm.metaTitle': 'Estatísticas Last.fm | Músicas | Bagi-sh',
+    'lastfm.title': 'estatísticas last.fm',
+    'lastfm.subtitle': 'Meu histórico de audição em tempo real, álbuns favoritos e artistas mais ouvidos.',
+    'lastfm.totalScrobbles': 'scrobbles',
+    'lastfm.totalArtists': 'artistas',
+    'lastfm.period7d': 'última semana',
+    'lastfm.period1m': 'último mês',
+    'lastfm.periodAll': 'all time',
+    'lastfm.topAlbums': '// álbuns mais ouvidos no período',
+    'lastfm.topArtists': '// artistas mais ouvidos no período',
+    'lastfm.topTracks': '// músicas mais tocadas no período',
+    'lastfm.reviewLink': 'resenha',
+    'lastfm.scrobbles': 'scrobbles',
+    'lastfm.syncLive': 'sincronizado',
+    'lastfm.syncCached': 'cache local',
+    'lastfm.syncFetching': 'atualizando...',
+    'lastfm.viewStatsBtn': 'ver estatísticas do last.fm ->',
   },
   en: {
     // Global Navigation & Footer
@@ -116,6 +135,25 @@ export const ui = {
     'weeklyStats.topArtists': ':: top 3 artists',
     'weeklyStats.topAlbums': ':: top 3 albums',
     'weeklyStats.topTracks': ':: top 3 tracks',
+
+    // Last.fm Profile Stats Page (/blog/musics/stats/)
+    'lastfm.metaTitle': 'Last.fm Stats | Musics | Bagi-sh',
+    'lastfm.title': 'last.fm statistics',
+    'lastfm.subtitle': 'My listening history, top albums, and most played artists.',
+    'lastfm.totalScrobbles': 'scrobbles',
+    'lastfm.totalArtists': 'artists',
+    'lastfm.period7d': 'last week',
+    'lastfm.period1m': 'last month',
+    'lastfm.periodAll': 'all time',
+    'lastfm.topAlbums': '// top albums in period',
+    'lastfm.topArtists': '// top artists in period',
+    'lastfm.topTracks': '// top tracks in period',
+    'lastfm.reviewLink': 'review',
+    'lastfm.scrobbles': 'scrobbles',
+    'lastfm.syncLive': 'synced',
+    'lastfm.syncCached': 'cached',
+    'lastfm.syncFetching': 'fetching...',
+    'lastfm.viewStatsBtn': 'view last.fm stats ->',
   },
 } as const;
 

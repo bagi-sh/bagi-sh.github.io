@@ -71,6 +71,11 @@ const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
             <span class="stat-label">{t('blog.latestPost')}:</span>{' '}
             {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : t('blog.none')}
           </span>
+          {category.id === 'musics' && (
+            <a href={`/${lang}/blog/musics/stats/`} class="stat-chip stat-action-link">
+              {t('lastfm.viewStatsBtn')}
+            </a>
+          )}
         </div>
       </header>
 

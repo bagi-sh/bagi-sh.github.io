@@ -1,0 +1,36 @@
+/**
+ * Static JSON Endpoint: /data/lastfm-stats.json
+ * Generated at build time using the shared Last.fm cache & blog review cross-links.
+ */
+import type { APIRoute } from 'astro';
+import { getBuildTimeStatsBundle } from '../../lib/lastfm/build-cache';
+
+export const GET: APIRoute = async () => {
+  const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY || '';
+  const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
+
+  const bundle = await getBuildTimeStatsBundle(username, apiKey);
+
+  if (!bundle) {
+    return new Response(
+      JSON.stringify({
+        error: 'Last.fm credentials missing or offline without cache',
+        profile: { username, totalScrobbles: 0, profileUrl: '' },
+        generatedAt: new Date().toISOString(),
+        periods: {
+          '7day': { period: '7day', albums: [], artists: [], tracks: [] },
+          '1month': { period: '1month', albums: [], artists: [], tracks: [] },
+        },
+      }),
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
+  }
+
+  return new Response(JSON.stringify(bundle), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+  });
+};
