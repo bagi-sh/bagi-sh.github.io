@@ -1,7 +1,17 @@
 ---
-title: "First Microblog Post"
+title: "First Blog Post"
+description: "Personal introduction, motivation behind this site, and early active projects."
+tldr: "Who I am, why I built this site, and what I am tinkering with in low-level programming."
 pubDate: 2026-08-09
+updatedDate: 2026-11-27
+category: "general"
 tags: ["presentation", "whoami", "this site"]
+featured: false
+mood: "curious & focused"
+context: "setting up the site for the first time"
+externalLinks:
+  - label: "GitHub"
+    url: "https://github.com/bagi-sh"
 ---
 
 Hi, so, this is my very first website and first post on this. Actually, i vibe coded so much to do this, cause i hate work with html, but i made the style by myself and also some scripts in typescript for API calls and component renders. I created this site to document my learn process and project, to have a portfolio and force myself to write in English (this is not translated, i write from my own so forgive me if i made a mistake)

@@ -1,7 +1,17 @@
 ---
-title: "Primeira Publicação no Microblog"
+title: "Primeira Publicação no Blog"
+description: "Apresentação pessoal, motivação por trás do site e primeiros projetos."
+tldr: "Quem sou eu, por que criei este site e o que estou construindo em baixo nível."
 pubDate: 2026-08-09
+updatedDate: 2026-11-27
+category: "general"
 tags: ["apresentação", "whoami", "this site"]
+featured: false
+mood: "curioso & focado"
+context: "construindo o site pela primeira vez"
+externalLinks:
+  - label: "GitHub"
+    url: "https://github.com/bagi-sh"
 ---
 
 Oi, então, esse é meu primeiro website e também o priemeiro post nele. Na verdade, eu vibe codei grande parte disso, por que eu odeio trabalhar com html, mas eu mesmo fiz o `style.css` e alguns scripts de typescript pra chamada de API e renderização de componentes. Eu criei esse site pra documentar meus estudos e projetos, pra ter um portfolio e pra me forçar a escrever em inglês (sim, eu mesmo escrevi a versãp em inglês desse site. pra falar a verdade, eu escrevi a versão em inglês desse post primeiro então essa versão aqui que ta sendo traduzida)
