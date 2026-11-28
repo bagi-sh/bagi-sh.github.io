@@ -1044,3 +1044,249 @@ h6 {
     text-align: left;
   }
 }
+
+/* =========================================
+   Last.fm Music Stats Page (DESIGN.md)
+   ========================================= */
+.stat-action-link {
+  border-color: var(--accent-term);
+  color: var(--accent-term);
+}
+
+.stat-action-link:hover {
+  background-color: var(--accent-term);
+  color: var(--bg-base);
+}
+
+.lfm-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.lfm-page-title {
+  font-size: 1.45rem;
+}
+
+.lfm-sync-badge {
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+}
+
+.lfm-sync-badge.is-live {
+  border-color: var(--accent-term);
+  color: var(--accent-term);
+}
+
+.lfm-subtitle {
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+  margin-bottom: 1.25rem;
+  max-width: 70ch;
+}
+
+.lfm-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.lfm-profile-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+}
+
+.lfm-filter-group {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.period-filter-btn {
+  background-color: var(--bg-base);
+  color: var(--fg-secondary);
+  border: 1px solid var(--border-default);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color 0.1s linear, color 0.1s linear, background-color 0.1s linear;
+}
+
+.period-filter-btn:hover {
+  border-color: var(--fg-primary);
+  color: var(--fg-primary);
+}
+
+.period-filter-btn.is-active {
+  border-color: var(--accent-term);
+  background-color: var(--bg-elevated);
+  color: var(--accent-term);
+}
+
+/* 3x2 Cover Grid + Ordered List Split */
+.lfm-split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.lfm-covers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.lfm-cover-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  background-color: var(--bg-base);
+  border: 1px solid var(--border-default);
+  overflow: hidden;
+  transition: border-color 0.1s linear;
+}
+
+.lfm-cover-tile:hover {
+  border-color: var(--accent-term);
+}
+
+.lfm-cover-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-muted);
+  font-size: 1.2rem;
+}
+
+.tile-rank {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-color: rgba(5, 5, 5, 0.85);
+  color: var(--accent-term);
+  font-size: 0.72rem;
+  padding: 0.1rem 0.35rem;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lfm-rank-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.lfm-rank-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+}
+
+.lfm-rank-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.rank-num {
+  color: var(--accent-term);
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.rank-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rank-title {
+  color: var(--fg-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rank-title:hover {
+  color: var(--accent-term);
+}
+
+.rank-sub {
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+
+.review-badge {
+  color: var(--accent-term);
+  font-size: 0.75rem;
+}
+
+/* Top Tracks List */
+.lfm-tracks-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.lfm-track-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lfm-track-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.track-link {
+  color: var(--fg-primary);
+}
+
+.track-link:hover {
+  color: var(--accent-term);
+}
+
+.track-sep {
+  color: var(--fg-muted);
+}
+
+.track-artist {
+  color: var(--fg-secondary);
+}
+
+.track-plays {
+  color: var(--fg-muted);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+  .lfm-split-layout {
+    grid-template-columns: 1fr;
+  }
+}
