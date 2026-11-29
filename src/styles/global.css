@@ -1,17 +1,16 @@
 /* Global CSS Rules — Aligned with DESIGN.md */
 
 :root {
-  /* Core TUI Design Tokens */
-  --bg-base: #050505;
-  --bg-surface: #0a0a0a;
-  --bg-elevated: #111111;
-  --border-subtle: #1a1a1a;
-  --border-default: #333333;
-  --border-focus: #555555;
+  --bg-base: #05060a;
+  --bg-surface: #0a0d14;
+  --bg-elevated: #111622;
+  --border-subtle: #1b2234;
+  --border-default: #2d3954;
+  --border-focus: #4a5d8a;
   --fg-primary: #ffffff;
-  --fg-secondary: #cccccc;
-  --fg-muted: #777777;
-  --accent-term: #00ff66;
+  --fg-secondary: #c8d0e0;
+  --fg-muted: #6e7a94;
+  --accent-term: #4d9eff;
   --accent-warn: #ff5555;
 
   /* Aliases for backwards compatibility */
@@ -59,7 +58,10 @@ body {
 a {
   color: var(--accent-color);
   text-decoration: none;
-  transition: color 0.1s linear, background-color 0.1s linear, border-color 0.1s linear;
+  transition:
+    color 0.1s linear,
+    background-color 0.1s linear,
+    border-color 0.1s linear;
 }
 
 /* Headings: Sentence case or lowercase strictly enforced by DESIGN.md */
@@ -78,7 +80,9 @@ h6 {
 /* =========================================
    Stacking Context & Layered Backgrounds
    ========================================= */
-.site-header, header, .header-container {
+.site-header,
+header,
+.header-container {
   background-color: var(--bg-base);
   position: relative;
   z-index: 10;
@@ -559,7 +563,10 @@ h6 {
   color: var(--fg-secondary);
   font-size: 0.88rem;
   border-left: 2px solid transparent;
-  transition: color 0.1s linear, background-color 0.1s linear, border-color 0.1s linear;
+  transition:
+    color 0.1s linear,
+    background-color 0.1s linear,
+    border-color 0.1s linear;
 }
 
 .sidebar-link:hover {
@@ -836,7 +843,9 @@ h6 {
   padding: 0.35rem 0.8rem;
   font-size: 0.85rem;
   cursor: pointer;
-  transition: border-color 0.1s linear, color 0.1s linear;
+  transition:
+    border-color 0.1s linear,
+    color 0.1s linear;
 }
 
 .page-btn:hover:not(:disabled) {
@@ -1116,7 +1125,10 @@ h6 {
   padding: 0.35rem 0.75rem;
   font-size: 0.82rem;
   cursor: pointer;
-  transition: border-color 0.1s linear, color 0.1s linear, background-color 0.1s linear;
+  transition:
+    border-color 0.1s linear,
+    color 0.1s linear,
+    background-color 0.1s linear;
 }
 
 .period-filter-btn:hover {

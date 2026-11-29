@@ -46,7 +46,7 @@ const { prev, next } = Astro.props;
     flex-direction: column;
     padding: 1rem 1.25rem;
     border: 1px solid var(--border-color);
-    background-color: #080808;
+    background-color: var(--bg-mid);
     text-decoration: none;
     border-radius: 3px;
     transition: all 0.15s ease;
@@ -54,14 +54,14 @@ const { prev, next } = Astro.props;
 
   .pagination-link:hover {
     border-color: var(--accent-color);
-    background-color: #0d0d0d;
+    background-color: var(--bg-dark-mid);
     transform: translateY(-1px);
   }
 
   .pagination-label {
     font-size: 0.75rem;
     font-family: var(--font-mono);
-    color: #777;
+    color: var(--fg-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 0.35rem;

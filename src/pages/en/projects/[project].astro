@@ -68,7 +68,7 @@ const switchedPath = `/pt/projects/${project.slug}/`;
 
   .project-hero {
     border: 1px solid var(--border-color);
-    background-color: #080808;
+    background-color: var(--bg-mid);
     padding: 2rem;
     margin-bottom: 2.5rem;
   }
@@ -91,7 +91,7 @@ const switchedPath = `/pt/projects/${project.slug}/`;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: #888;
+    color: var(--fg-mid);
     transition: color 0.15s ease;
   }
 
@@ -106,14 +106,14 @@ const switchedPath = `/pt/projects/${project.slug}/`;
 
   .project-title {
     font-size: 2rem;
-    color: #fff;
+    color: var(--fg-primary);
     margin-bottom: 0.5rem;
     letter-spacing: -0.02em;
   }
 
   .project-tagline {
     font-size: 1.05rem;
-    color: #aaa;
+    color: var(--fg-soft);
     line-height: 1.6;
     margin-bottom: 1.5rem;
   }
@@ -131,7 +131,7 @@ const switchedPath = `/pt/projects/${project.slug}/`;
     align-items: center;
     gap: 0.6rem;
     background-color: var(--accent-color);
-    color: #050505;
+    color: var(--bg-base);
     padding: 0.65rem 1.25rem;
     font-weight: bold;
     font-size: 0.95rem;
@@ -140,14 +140,14 @@ const switchedPath = `/pt/projects/${project.slug}/`;
   }
 
   .btn-primary-docs:hover {
-    background-color: #fff;
-    color: #050505;
+    background-color: var(--fg-primary);
+    color: var(--bg-base);
     transform: translateX(3px);
   }
 
   .project-readme-section {
     border: 1px solid var(--border-color);
-    background-color: #070707;
+    background-color: var(--bg-darker);
     padding: 2rem;
   }
 
@@ -161,7 +161,7 @@ const switchedPath = `/pt/projects/${project.slug}/`;
   }
 
   .no-readme {
-    color: #666;
+    color: var(--fg-dim);
     font-style: italic;
     padding: 2rem;
     text-align: center;
@@ -172,14 +172,14 @@ const switchedPath = `/pt/projects/${project.slug}/`;
   :global(.doc-body p) {
     margin-bottom: 1.1rem;
     line-height: 1.7;
-    color: #ccc;
+    color: var(--fg-primary);
   }
 
   :global(.doc-body h1) {
     font-size: 1.85rem;
-    color: #fff;
+    color: var(--fg-primary);
     margin-bottom: 1rem;
-    border-bottom: 1px solid #222;
+    border-bottom: 1px solid var(--border-dim);
     padding-bottom: 0.5rem;
   }
 
@@ -188,13 +188,13 @@ const switchedPath = `/pt/projects/${project.slug}/`;
     color: #eee;
     margin-top: 2rem;
     margin-bottom: 0.75rem;
-    border-bottom: 1px dashed #222;
+    border-bottom: 1px dashed var(--border-dim);
     padding-bottom: 0.35rem;
   }
 
   :global(.doc-body h3) {
     font-size: 1.1rem;
-    color: #ccc;
+    color: var(--fg-primary);
     margin-top: 1.5rem;
     margin-bottom: 0.5rem;
   }
@@ -207,24 +207,24 @@ const switchedPath = `/pt/projects/${project.slug}/`;
 
   :global(.doc-body blockquote) {
     border-left: 3px solid var(--accent-color);
-    background-color: rgba(0, 255, 102, 0.04);
+    background-color: var(--accent-term-subtle-hover);
     padding: 0.75rem 1rem;
     margin: 1.25rem 0;
-    color: #bbb;
+    color: var(--fg-mid);
   }
 
   :global(.doc-body code:not(pre code)) {
-    background-color: #111;
+    background-color: var(--bg-elevated);
     color: var(--accent-color);
     padding: 0.15rem 0.35rem;
     border-radius: 2px;
     font-size: 0.88em;
-    border: 1px solid #222;
+    border: 1px solid var(--border-dim);
   }
 
   /* Shiki inlines its own background-color on <pre>; override with !important */
   :global(.doc-body pre) {
-    background-color: #060606 !important;
+    background-color: var(--bg-very-dark) !important;
     border: 1px solid var(--border-color);
     padding: 1.2rem;
     border-radius: 3px;
@@ -245,8 +245,8 @@ const switchedPath = `/pt/projects/${project.slug}/`;
   }
 
   :global(.doc-body th) {
-    background-color: #111;
-    color: #fff;
+    background-color: var(--bg-elevated);
+    color: var(--fg-primary);
     padding: 0.65rem 0.85rem;
     border: 1px solid var(--border-color);
     text-align: left;
@@ -255,7 +255,7 @@ const switchedPath = `/pt/projects/${project.slug}/`;
   :global(.doc-body td) {
     padding: 0.65rem 0.85rem;
     border: 1px solid var(--border-color);
-    color: #bbb;
+    color: var(--fg-mid);
   }
 
   :global(.doc-body tr:nth-child(even)) {
@@ -266,7 +266,7 @@ const switchedPath = `/pt/projects/${project.slug}/`;
   :global(.doc-body ol) {
     padding-left: 1.5rem;
     margin-bottom: 1rem;
-    color: #ccc;
+    color: var(--fg-primary);
     line-height: 1.7;
   }
 

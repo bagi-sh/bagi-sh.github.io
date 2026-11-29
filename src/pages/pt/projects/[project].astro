@@ -69,7 +69,7 @@ const switchedPath = `/en/projects/${project.slug}/`;
 
   .project-hero {
     border: 1px solid var(--border-color);
-    background-color: #080808;
+    background-color: var(--bg-mid);
     padding: 2rem;
     margin-bottom: 2.5rem;
   }
@@ -92,7 +92,7 @@ const switchedPath = `/en/projects/${project.slug}/`;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: #888;
+    color: var(--fg-mid);
     transition: color 0.15s ease;
   }
 
@@ -107,14 +107,14 @@ const switchedPath = `/en/projects/${project.slug}/`;
 
   .project-title {
     font-size: 2rem;
-    color: #fff;
+    color: var(--fg-primary);
     margin-bottom: 0.5rem;
     letter-spacing: -0.02em;
   }
 
   .project-tagline {
     font-size: 1.05rem;
-    color: #aaa;
+    color: var(--fg-soft);
     line-height: 1.6;
     margin-bottom: 1.5rem;
   }
@@ -131,7 +131,7 @@ const switchedPath = `/en/projects/${project.slug}/`;
     align-items: center;
     gap: 0.6rem;
     background-color: var(--accent-color);
-    color: #050505;
+    color: var(--bg-base);
     padding: 0.65rem 1.25rem;
     font-weight: bold;
     font-size: 0.95rem;
@@ -140,13 +140,13 @@ const switchedPath = `/en/projects/${project.slug}/`;
   }
 
   .btn-primary-docs:hover {
-    background-color: #fff;
-    color: #050505;
+    background-color: var(--fg-primary);
+    color: var(--bg-base);
     transform: translateX(3px);
   }
 
   .lang-pill {
-    background-color: #000;
+    background-color: var(--bg-base);
     color: var(--accent-color);
     border: 1px solid var(--accent-color);
     font-size: 0.7rem;
@@ -158,7 +158,7 @@ const switchedPath = `/en/projects/${project.slug}/`;
 
   .project-readme-section {
     border: 1px solid var(--border-color);
-    background-color: #070707;
+    background-color: var(--bg-darker);
     padding: 2rem;
   }
 
@@ -172,7 +172,7 @@ const switchedPath = `/en/projects/${project.slug}/`;
   }
 
   .no-readme {
-    color: #666;
+    color: var(--fg-dim);
     font-style: italic;
     padding: 2rem;
     text-align: center;

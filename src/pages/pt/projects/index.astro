@@ -66,7 +66,7 @@ const t = useTranslations(lang);
 
   .projects-subtitle {
     font-size: 0.95rem;
-    color: #888;
+    color: var(--fg-mid);
     line-height: 1.5;
   }
 
@@ -78,7 +78,7 @@ const t = useTranslations(lang);
 
   .project-card {
     border: 1px solid var(--border-color);
-    background-color: #080808;
+    background-color: var(--bg-mid);
     padding: 1.75rem;
     display: flex;
     flex-direction: column;
@@ -86,7 +86,7 @@ const t = useTranslations(lang);
   }
 
   .project-card:hover {
-    border-color: #444;
+    border-color: var(--border-mid);
   }
 
   .card-badge {
@@ -98,13 +98,13 @@ const t = useTranslations(lang);
 
   .project-title {
     font-size: 1.35rem;
-    color: #fff;
+    color: var(--fg-primary);
     margin-bottom: 0.75rem;
   }
 
   .project-desc {
     font-size: 0.92rem;
-    color: #aaa;
+    color: var(--fg-soft);
     line-height: 1.6;
     flex: 1;
     margin-bottom: 1.5rem;
@@ -124,7 +124,7 @@ const t = useTranslations(lang);
     align-items: center;
     gap: 0.4rem;
     background-color: var(--accent-color);
-    color: #050505;
+    color: var(--bg-base);
     padding: 0.5rem 0.9rem;
     font-weight: bold;
     font-size: 0.85rem;
@@ -134,13 +134,13 @@ const t = useTranslations(lang);
   }
 
   .btn-overview:hover {
-    background-color: #fff;
+    background-color: var(--fg-primary);
     transform: translateX(2px);
   }
 
   .btn-docs {
     font-size: 0.85rem;
-    color: #888;
+    color: var(--fg-mid);
     text-decoration: none;
     transition: color 0.15s ease;
   }

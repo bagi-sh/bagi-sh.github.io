@@ -95,7 +95,7 @@ function hasActiveChild(node: DocsTreeNode, targetSlug: string): boolean {
     padding: 0.25rem 0.4rem;
     cursor: pointer;
     user-select: none;
-    color: #bbb;
+    color: var(--fg-mid);
     border-radius: 2px;
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -109,8 +109,8 @@ function hasActiveChild(node: DocsTreeNode, targetSlug: string): boolean {
   }
 
   .folder-summary:hover {
-    color: #fff;
-    background-color: #111;
+    color: var(--fg-primary);
+    background-color: var(--bg-elevated);
   }
 
   .folder-icon {
@@ -129,7 +129,7 @@ function hasActiveChild(node: DocsTreeNode, targetSlug: string): boolean {
 
   .folder-chevron {
     font-size: 0.75rem;
-    color: #666;
+    color: var(--fg-dim);
     transition: transform 0.2s ease;
   }
 
@@ -146,7 +146,7 @@ function hasActiveChild(node: DocsTreeNode, targetSlug: string): boolean {
     align-items: center;
     gap: 0.45rem;
     padding: 0.25rem 0.45rem;
-    color: #888;
+    color: var(--fg-mid);
     text-decoration: none;
     border-radius: 2px;
     transition: all 0.15s ease;
@@ -155,19 +155,19 @@ function hasActiveChild(node: DocsTreeNode, targetSlug: string): boolean {
 
   .file-link:hover {
     color: #eee;
-    background-color: #111;
+    background-color: var(--bg-elevated);
   }
 
   .file-link.is-active {
     color: var(--accent-color);
-    background-color: rgba(0, 255, 102, 0.08);
+    background-color: var(--accent-term-subtle);
     border-left: 2px solid var(--accent-color);
     padding-left: calc(0.45rem - 2px);
     font-weight: 600;
   }
 
   .file-icon {
-    color: #555;
+    color: var(--border-dim);
     display: flex;
     align-items: center;
     flex-shrink: 0;

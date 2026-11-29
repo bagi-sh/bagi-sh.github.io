@@ -59,7 +59,7 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(5, 5, 5, 0.95);
+    background-color: var(--bg-overlay);
     z-index: 9999;
     justify-content: center;
     align-items: center;
@@ -70,36 +70,36 @@
   }
 
   .overlay-content {
-    border: 1px solid var(--accent-color, #00ff66);
+    border: 1px solid var(--accent-color);
     padding: 2rem;
-    background-color: #050505;
+    background-color: var(--bg-base);
     text-align: center;
     font-family: var(--font-mono, monospace);
   }
 
   .meme-gif {
     max-width: 300px;
-    border: 1px solid var(--border-color, #333);
+    border: 1px solid var(--border-color);
     margin-bottom: 1rem;
   }
 
   .overlay-text {
-    color: var(--accent-color, #00ff66);
+    color: var(--accent-color);
     margin-bottom: 1rem;
   }
 
   #close-overlay-btn {
     background: transparent;
-    border: 1px solid var(--border-color, #333);
-    color: var(--fg-color, #ccc);
+    border: 1px solid var(--border-color);
+    color: var(--fg-color);
     padding: 0.5rem 1rem;
     font-family: var(--font-mono, monospace);
     cursor: pointer;
   }
 
   #close-overlay-btn:hover {
-    background-color: var(--accent-color, #00ff66);
-    color: #000;
+    background-color: var(--accent-color);
+    color: var(--bg-base);
   }
 
   .sudo-toast {
@@ -108,9 +108,9 @@
     bottom: 1.5rem;
     right: 1.5rem;
     z-index: 9999;
-    background-color: #050505;
-    border: 1px solid var(--accent-term, #00ff66);
-    color: var(--accent-term, #00ff66);
+    background-color: var(--bg-base);
+    border: 1px solid var(--accent-term, var(--accent-term));
+    color: var(--accent-term, var(--accent-term));
     padding: 0.75rem 1rem;
     font-family: var(--font-mono, monospace);
     font-size: 0.85rem;

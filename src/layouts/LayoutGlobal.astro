@@ -63,12 +63,12 @@ const {
   
   console.log(
     `%c${asciiArt}\n%cBe welcome. Looking for vulnerabilities or just browsing?`,
-    "color: #00ff66; font-family: monospace; font-weight: bold;",
-    "color: #cccccc; font-family: monospace;"
+    "color: var(--accent-term); font-family: monospace; font-weight: bold;",
+    "color: var(--fg-primary)ccc; font-family: monospace;"
   );
 
   (window as any).secret = function() {
-    console.log("%c[+] UNLOCKED: YOU JUST FOUND A SECRET AND YOUR PRIZE IS ABSOLUT NOTHING!! CONGRATS.", "color: #00ff66; font-family: monospace;");
+    console.log("%c[+] UNLOCKED: YOU JUST FOUND A SECRET AND YOUR PRIZE IS ABSOLUT NOTHING!! CONGRATS.", "color: var(--accent-term); font-family: monospace;");
   };
 </script>
     <Footer lang={currentLang} />
