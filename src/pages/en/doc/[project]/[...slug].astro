@@ -196,6 +196,8 @@ const { project, doc, tree } = Astro.props;
   .docs-main-container {
     flex: 1;
     min-width: 0;
+    width: 100%;
+    max-width: 100%
   }
 
   .docs-breadcrumbs {
@@ -291,12 +293,14 @@ const { project, doc, tree } = Astro.props;
     border: 1px solid var(--border-color);
     padding: 1.2rem;
     border-radius: 3px;
+    max-width: 100%;
     overflow-x: auto;
     margin: 1.5rem 0;
   }
 
   :global(.doc-article .table-container) {
     overflow-x: auto;
+    max-width: 100%
     margin: 1.5rem 0;
   }
 
@@ -381,6 +385,7 @@ const { project, doc, tree } = Astro.props;
     .docs-viewport {
       flex-direction: column;
       gap: 0;
+      align-items: stretch;
     }
 
     .docs-sidebar-desktop {

@@ -49,7 +49,8 @@ body {
    ========================================= */
 .content-container {
   flex: 1;
-  max-width: 1100px;
+  min-width: 0;
+  max-width: min(94vw, 1440px);
   margin: 0 auto;
   padding: 2rem 1rem;
   width: 100%;
@@ -70,7 +71,13 @@ h2,
 h3,
 h4,
 h5,
-h6 {
+h6,
+p,
+li,
+a,
+code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
   font-weight: 600;
   text-transform: none;
   color: var(--fg-primary);
@@ -101,7 +108,7 @@ header,
 }
 
 .header-container {
-  max-width: 1100px;
+  max-width: min(94vw, 1440px);
   margin: 0 auto;
   display: flex;
   flex-direction: row;
@@ -340,8 +347,9 @@ header,
 @media (max-width: 768px) {
   .hero-section,
   .hub-nav-section,
-  .external-links-section {
-    grid-template-columns: 1fr;
+  .external-links-section,
+  .lfm-split-layout {
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
 
@@ -419,6 +427,8 @@ header,
 
 .post-card {
   border: 1px solid var(--border-color);
+  min-width: 0;
+  max-width: 100%;
   background-color: #080808;
   padding: 1.5rem;
   transition: border-color 0.15s ease;
@@ -588,6 +598,8 @@ header,
 /* Shared TUI Panels */
 .tui-panel {
   background-color: var(--bg-surface);
+  min-width: 0;
+  max-width: 100%;
   border: 1px solid var(--border-default);
   padding: 1.5rem;
 }
@@ -932,6 +944,12 @@ header,
   display: block;
 }
 
+.post-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 /* Media inside post content (images and videos) */
 .post-content img,
 .post-content video {
@@ -951,6 +969,7 @@ header,
   background-color: var(--bg-base);
   border: 1px solid var(--border-default);
   padding: 1rem;
+  max-width: 100%
   overflow-x: auto;
   margin: 1.25rem 0;
   font-size: 0.85rem;
@@ -965,6 +984,8 @@ header,
 .post-content pre code {
   background-color: transparent;
   padding: 0;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .post-external-links {
@@ -1023,8 +1044,10 @@ header,
 }
 
 @media (max-width: 860px) {
-  .blog-shell {
-    grid-template-columns: 1fr;
+  .blog-shell,
+  .bio-top-row,
+  .post-pagination {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .blog-sidebar {
@@ -1299,7 +1322,7 @@ header,
 
 @media (max-width: 768px) {
   .lfm-split-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
