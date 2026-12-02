@@ -1,4 +1,3 @@
-````
 # bagi-sh.github.io
 
 [![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg?style=flat-square)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
@@ -39,7 +38,7 @@ src/
 │   └── ...              # Markdown helpers, navigation, and hidden modules
 ├── pages/               # Localized routes (/en, /pt) and static data endpoints
 └── styles/              # Global stylesheets
-````
+```
 
 ## Setup & Local Build
 
