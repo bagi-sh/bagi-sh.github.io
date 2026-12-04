@@ -11,9 +11,10 @@ import { siteConfig } from '../config/site';
 interface Props {
   lang: Lang;
   switchedPath?: string;
+  langUnavailable?: boolean;
 }
 
-const { lang, switchedPath: customSwitchedPath } = Astro.props;
+const { lang, switchedPath: customSwitchedPath, langUnavailable = false } = Astro.props;
 
 const targetLabel = lang === 'pt' ? 'EN' : 'PT';
 const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY;
@@ -69,7 +70,14 @@ const switchedPath = customSwitchedPath || getSwitchLanguageTarget(Astro.url.pat
           {item.label}
         </a>
       ))}
-      <a href={switchedPath} class="lang-switch" title={`Switch to ${targetLabel}`}>{targetLabel}</a>
+      <a
+        href={switchedPath}
+        class="lang-switch"
+        title={`Switch to ${targetLabel}`}
+        data-lang-unavailable={langUnavailable ? 'true' : undefined}
+      >
+        {targetLabel}
+      </a>
     </nav>
   </div>
 </header>

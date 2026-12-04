@@ -382,3 +382,87 @@ header,
 .lastfm-container.is-playing .music-icon {
   color: var(--accent-color);
 }
+
+/* =========================================
+   Route Guard (404 Prevention Modal)
+   ========================================= */
+.route-guard-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: var(--bg-overlay);
+  z-index: var(--z-overlay);
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-4);
+}
+
+.route-guard-overlay.active {
+  display: flex;
+}
+
+.route-guard-box {
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--bg-base);
+  border: var(--border-width) solid var(--accent-warn);
+  padding: var(--space-6);
+  font-family: var(--font-mono);
+}
+
+.route-guard-header {
+  border-bottom: var(--border-width) dashed var(--border-subtle);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.route-guard-title {
+  font-size: var(--text-sm);
+  color: var(--accent-warn);
+  font-weight: 600;
+}
+
+.route-guard-message {
+  font-size: var(--text-base);
+  color: var(--fg-secondary);
+  line-height: var(--leading-normal);
+  margin-bottom: var(--space-6);
+}
+
+.route-guard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.route-guard-btn {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--bg-surface);
+  border: var(--border-width) solid var(--border-default);
+  color: var(--fg-secondary);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.route-guard-btn:hover {
+  border-color: var(--accent-term);
+  color: var(--accent-term);
+}
+
+.route-guard-btn.is-primary {
+  border-color: var(--accent-term);
+  color: var(--accent-term);
+}
+
+.route-guard-btn.is-primary:hover {
+  background-color: var(--accent-term);
+  color: var(--bg-base);
+}

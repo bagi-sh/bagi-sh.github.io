@@ -23,6 +23,7 @@ interface Props {
   description?: string;
   lang?: Lang;
   switchedPath?: string;
+  langUnavailable?: boolean;
 }
 
 const currentLang = Astro.props.lang || getLangFromUrl(Astro.url);
@@ -30,6 +31,7 @@ const {
   title = 'Bagi-sh',
   description = 'Blog e portifolio.',
   switchedPath,
+  langUnavailable = false,
 } = Astro.props as Props;
 ---
 
@@ -44,16 +46,21 @@ const {
   </head>
   <KonamiEasteregg/>
   <body>
-    <Header lang={currentLang} switchedPath={switchedPath} />
+    <Header lang={currentLang} switchedPath={switchedPath} langUnavailable={langUnavailable} />
     <main class="content-container">
       <slot />
     </main>
   <script>
     import { applyChaosToDocument } from '../lib/chaos';
+    import { initRouteGuard } from '../lib/route-guard';
 
     // Apply persisted tab-scoped chaos effects (survives F5, resets on tab close)
     applyChaosToDocument();
-    document.addEventListener('DOMContentLoaded', applyChaosToDocument);
+    initRouteGuard();
+    document.addEventListener('DOMContentLoaded', () => {
+      applyChaosToDocument();
+      initRouteGuard();
+    });
 
     const asciiArt = `
      /\_/\\

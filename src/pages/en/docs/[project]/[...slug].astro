@@ -45,6 +45,7 @@ const { project, doc, tree } = Astro.props;
   description={`${doc.title} - ${project.title} technical documentation`}
   lang="en"
   switchedPath={getNavBasePath('docs', 'pt')}
+  langUnavailable={true}
 >
   <div class="docs-viewport">
     <!-- Desktop Sidebar -->
