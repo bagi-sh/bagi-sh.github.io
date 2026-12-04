@@ -1,0 +1,81 @@
+/* ==========================================================================
+   style-vars.css — Single Source of Truth for Design Tokens
+   ========================================================================== */
+
+:root {
+  /* === Colors: Surfaces (Consolidated 4-tone dark palette + overlay) === */
+  --bg-base: #05060a;
+  --bg-surface: #0a0d14;
+  --bg-elevated: #111622;
+  --bg-deep: #000000;
+  --bg-overlay: rgba(5, 6, 10, 0.92);
+
+  /* === Colors: Borders (3 tones) === */
+  --border-subtle: #1b2234;
+  --border-default: #2d3954;
+  --border-focus: #4a5d8a;
+
+  /* === Colors: Foregrounds (3 tones) === */
+  --fg-primary: #ffffff;
+  --fg-secondary: #c8d0e0;
+  --fg-muted: #6e7a94;
+
+  /* === Colors: Accents & Semantic === */
+  --accent-term: #4d9eff;
+  --accent-term-subtle: rgba(77, 158, 255, 0.08);
+  --accent-term-faint: rgba(77, 158, 255, 0.04);
+  --accent-warn: #ff5555;
+  --accent-warn-bg: #1a0505;
+  --accent-caution: #ffaa00;
+  --accent-caution-border: rgba(255, 170, 0, 0.4);
+  --accent-caution-bg: rgba(255, 170, 0, 0.08);
+  --accent-notice: #ffff55;
+  --accent-info: #3b82f6;
+  --accent-purple: #a855f7;
+  --accent-yellow: #eab308;
+
+  /* === Backwards-Compatibility Aliases === */
+  --bg-color: var(--bg-base);
+  --fg-color: var(--fg-secondary);
+  --accent-color: var(--accent-term);
+  --border-color: var(--border-default);
+
+  /* === Typography === */
+  --font-mono: "JetBrains Mono", "Fira Code", "Courier New", monospace;
+  --text-xs: 0.72rem;
+  --text-sm: 0.85rem;
+  --text-base: 0.95rem;
+  --text-md: 1.05rem;
+  --text-lg: 1.35rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.85rem;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  /* === Spacing Scale === */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* === Layout & Containers === */
+  --container-max: min(94vw, 1440px);
+  --prose-max: 70ch;
+  --docs-max: 1000px;
+  --project-max: 900px;
+  --feed-max: 800px;
+
+  /* === Borders, Transitions & Z-Index === */
+  --border-width: 1px;
+  --border-active-width: 2px;
+  --transition-fast: 0.1s linear;
+  --transition-ui: 0.15s ease;
+  --z-base: 2;
+  --z-header: 10;
+  --z-overlay: 9999;
+}

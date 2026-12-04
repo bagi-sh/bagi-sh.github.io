@@ -1,0 +1,262 @@
+/* ==========================================================================
+   eastereggs.css — Konami Modal, 404 Terminal & Chaos Easter Egg Effects
+   ========================================================================== */
+
+/* Konami / Secret Meme Overlay & Sudo Toast */
+.hidden-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-overlay);
+  z-index: var(--z-overlay);
+  justify-content: center;
+  align-items: center;
+}
+
+.hidden-overlay.active {
+  display: flex;
+}
+
+.overlay-content {
+  border: var(--border-width) solid var(--accent-color);
+  padding: var(--space-8);
+  background-color: var(--bg-base);
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
+.meme-gif {
+  max-width: 300px;
+  border: var(--border-width) solid var(--border-color);
+  margin-bottom: var(--space-4);
+}
+
+.overlay-text {
+  color: var(--accent-color);
+  margin-bottom: var(--space-4);
+}
+
+#close-overlay-btn {
+  background: transparent;
+  border: var(--border-width) solid var(--border-color);
+  color: var(--fg-color);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+#close-overlay-btn:hover {
+  background-color: var(--accent-color);
+  color: var(--bg-base);
+}
+
+.sudo-toast {
+  display: none;
+  position: fixed;
+  bottom: var(--space-6);
+  right: var(--space-6);
+  z-index: var(--z-overlay);
+  background-color: var(--bg-base);
+  border: var(--border-width) solid var(--accent-term);
+  color: var(--accent-term);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.sudo-toast.visible {
+  display: block;
+}
+
+/* 404 Shared Terminal & Chaos Card Styles */
+.chaos-wrapper {
+  position: relative;
+  width: 100%;
+  min-height: 80vh;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  color: var(--fg-color);
+}
+
+.ascii-art {
+  position: absolute;
+  font-family: var(--font-mono);
+  line-height: 1.1;
+  color: var(--accent-color);
+  user-select: none;
+  white-space: pre;
+}
+
+.gif-box {
+  position: absolute;
+  border: var(--border-width) solid var(--border-color);
+  background-color: var(--bg-base);
+  padding: 0.3rem;
+}
+
+.gif-box img {
+  display: block;
+  max-width: 180px;
+  height: auto;
+  filter: grayscale(80%);
+}
+
+.gif-box:hover img {
+  filter: grayscale(0%);
+}
+
+.gif-tag {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--accent-color);
+  margin-top: 0.2rem;
+}
+
+.text-block {
+  position: absolute;
+  background: var(--bg-surface);
+  border: var(--border-width) solid var(--border-color);
+  padding: 0.8rem;
+}
+
+.terminal-btn {
+  display: inline-block;
+  margin-top: var(--space-2);
+  padding: 0.3rem 0.6rem;
+  background-color: var(--bg-elevated);
+  color: var(--accent-color);
+  border: var(--border-width) solid var(--accent-color);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  transition: all var(--transition-fast);
+}
+
+.terminal-btn:hover {
+  background-color: var(--accent-color);
+  color: var(--bg-base);
+}
+
+.terminal-wrapper {
+  background-color: var(--bg-base);
+  border: var(--border-width) solid var(--border-subtle);
+  font-family: var(--font-mono);
+  padding: var(--space-4);
+  max-width: 700px;
+  margin: var(--space-8) auto;
+  color: var(--fg-primary);
+}
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: var(--border-width) dashed var(--border-subtle);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--accent-warn);
+}
+
+.terminal-title {
+  font-size: 0.8rem;
+  color: var(--fg-muted);
+}
+
+.terminal-output {
+  max-height: 300px;
+  overflow-y: auto;
+  margin-bottom: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.terminal-output .command-response {
+  white-space: pre-wrap;
+  color: var(--fg-secondary);
+}
+
+.line {
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.highlight {
+  color: var(--accent-color);
+}
+
+.prompt-echo {
+  color: var(--fg-muted);
+}
+
+.input-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.prompt {
+  font-size: var(--text-sm);
+  color: var(--accent-color);
+  white-space: nowrap;
+}
+
+.prompt.is-root {
+  color: var(--accent-warn);
+}
+
+.cli-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--fg-primary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  width: 100%;
+}
+
+/* Intentional Chaos States (activated via sudo in 404 terminal) */
+html.chaos-no-fonts body,
+html.chaos-no-fonts * {
+  font-family: "Comic Sans MS", "Papyrus", "Times New Roman", serif !important;
+  letter-spacing: 0.04em;
+}
+
+html.chaos-no-images img {
+  border: var(--border-active-width) dashed var(--accent-warn) !important;
+  background-color: var(--accent-warn-bg) !important;
+  color: var(--accent-warn) !important;
+  font-size: var(--text-xs) !important;
+  min-height: 48px;
+  padding: 0.4rem;
+  transform: rotate(-3deg);
+}
+
+html.chaos-skew-layout .tui-panel,
+html.chaos-skew-layout .hero-section,
+html.chaos-skew-layout .hub-card,
+html.chaos-skew-layout .external-link-card,
+html.chaos-skew-layout .section-desc,
+html.chaos-skew-layout .sidebar-box {
+  transform: rotate(-1.2deg) translateX(6px);
+  border-color: var(--accent-warn) !important;
+}
+
+html.chaos-skew-layout .tui-panel:nth-child(even),
+html.chaos-skew-layout .hub-card:nth-child(even),
+html.chaos-skew-layout .external-link-card:nth-child(even) {
+  transform: rotate(1.6deg) translateX(-10px);
+}
+
+html.chaos-broken-api .lastfm-container {
+  border-color: var(--accent-warn) !important;
+  color: var(--accent-warn) !important;
+}

@@ -123,7 +123,7 @@ export const commands: CommandRegister = {
       `  ( o.o )    -------------------`,
       `   > ^ <     OS: Arch Linux (Static SSG)`,
       `             Shell: bagi-bash 5.2`,
-      `             Theme: Pragmatic TUI [#00ff66]`,
+      `             Theme: Pragmatic TUI [#4d9eff]`,
       `             Sudo: ${hasSudo() ? 'UNLOCKED' : 'LOCKED'}`,
       `             Chaos: ${chaos.length > 0 ? chaos.join(', ') : 'none (healthy)'}`,
     ].join('\n');

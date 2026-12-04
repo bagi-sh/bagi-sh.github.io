@@ -33,7 +33,7 @@ export class CMatrixBackground {
     this.fontSize = options.fontSize ?? 12;
     this.speed = options.speed ?? 3;
     this.density = options.density ?? 0.5;
-    this.color = options.color ?? "#00ff66";
+    this.color = options.color ?? "#4d9eff";
     this.characters =
       options.characters ??
       "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz{}[]<>/*=+:;";
