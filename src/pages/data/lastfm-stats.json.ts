@@ -4,8 +4,27 @@
  */
 import type { APIRoute } from 'astro';
 import { getBuildTimeStatsBundle } from '../../lib/lastfm/build-cache';
+import { siteConfig } from '../../config/site';
 
 export const GET: APIRoute = async () => {
+  if (!siteConfig.features.lastfmEnabled) {
+    return new Response(
+      JSON.stringify({
+        frozen: true,
+        profile: { username: '', totalScrobbles: 0, profileUrl: '' },
+        generatedAt: new Date().toISOString(),
+        periods: {
+          '7day': { period: '7day', albums: [], artists: [], tracks: [] },
+          '1month': { period: '1month', albums: [], artists: [], tracks: [] },
+        },
+      }),
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
+  }
+
   const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY || '';
   const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
 

@@ -2,6 +2,7 @@
 // src/components/WeeklyStats.astro
 import { getWeeklyStats } from '../lib/lastfm/week-stats';
 import { getLangFromUrl, useTranslations } from '../i18n/ui';
+import { siteConfig } from '../config/site';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -10,10 +11,12 @@ const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY || '';
 const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
 
 // Executado exclusivamente em tempo de BUILD no servidor/runner
-const stats = await getWeeklyStats(username, apiKey);
+const stats = siteConfig.features.lastfmEnabled
+  ? await getWeeklyStats(username, apiKey)
+  : null;
 ---
 
-{stats ? (
+{siteConfig.features.lastfmEnabled && (stats ? (
   <div class="stats-grid">
     
     <!-- TOP ARTISTAS -->
@@ -69,4 +72,4 @@ const stats = await getWeeklyStats(username, apiKey);
   <div class="stats-offline">
     <p>[!] WEEKLY STATS UNREACHABLE AT BUILD TIME</p>
   </div>
-)}
+))}

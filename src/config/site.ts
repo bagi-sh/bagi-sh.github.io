@@ -18,6 +18,9 @@ export interface SiteConfig {
   handle: string;
   avatar: string;
   email: string;
+  features: {
+    lastfmEnabled: boolean;
+  };
   titles: Record<Lang, string>;
   bios: Record<Lang, string>;
   socials: SocialLink[];
@@ -29,6 +32,10 @@ export const siteConfig: SiteConfig = {
   handle: '@bagi-sh',
   avatar: '/icons/avatar.png',
   email: 'bagi.aq@proton.me',
+  features: {
+    // Flip to `true` once Last.fm Pro API access is active to unfreeze all Last.fm widgets/pages
+    lastfmEnabled: false,
+  },
   titles: {
     pt: 'Bagi-sh.com | Engenharia & Cibersegurança',
     en: 'Bagi-sh | Low-Level Programming, Software Architecture & Security',

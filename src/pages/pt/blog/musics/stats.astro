@@ -1,5 +1,10 @@
 ---
 import LastFmStatsView from '../../../../components/blog/LastFmStatsView.astro';
+import { siteConfig } from '../../../../config/site';
+
+if (!siteConfig.features.lastfmEnabled) {
+  return Astro.redirect('/pt/blog/musics/');
+}
 ---
 
 <LastFmStatsView lang="pt" />

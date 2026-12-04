@@ -10,6 +10,7 @@
 import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import CategoriesSidebar from './CategoriesSidebar.astro';
 import { getLocale, useTranslations, type Lang } from '../../i18n/ui';
+import { siteConfig } from '../../config/site';
 import {
   getBlogPosts,
   getCategories,
@@ -71,7 +72,7 @@ const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
             <span class="stat-label">{t('blog.latestPost')}:</span>{' '}
             {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : t('blog.none')}
           </span>
-          {category.id === 'musics' && (
+          {siteConfig.features.lastfmEnabled && category.id === 'musics' && (
             <a href={`/${lang}/blog/musics/stats/`} class="stat-chip stat-action-link">
               {t('lastfm.viewStatsBtn')}
             </a>
