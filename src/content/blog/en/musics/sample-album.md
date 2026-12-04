@@ -5,7 +5,6 @@ tldr: "One of the best albums I discovered this year"
 pubDate: 2026-11-28
 category: "musics"
 tags: ["albums", "recommendations", "review"]
-featured: true
 highlightType: "album"
 rating: 9.1
 context: "first post in the Music category :)"

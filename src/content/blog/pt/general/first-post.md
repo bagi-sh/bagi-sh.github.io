@@ -6,7 +6,7 @@ pubDate: 2026-08-09
 updatedDate: 2026-11-28
 category: "general"
 tags: ["apresentação", "whoami", "this site"]
-featured: false
+featured: true
 context: "construindo o site pela primeira vez"
 externalLinks:
   - label: "GitHub"

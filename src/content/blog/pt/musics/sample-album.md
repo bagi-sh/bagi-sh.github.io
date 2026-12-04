@@ -5,7 +5,7 @@ tldr: "Um dos melhores albuns que descobri esse ano"
 pubDate: 2026-11-28
 category: "musics"
 tags: ["álbuns", "recomendações", "avaliação"]
-featured: true
+featured: false
 highlightType: "album"
 rating: 9.1
 context: "primeiro post na categoria de Músicas :)"
