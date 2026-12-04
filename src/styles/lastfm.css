@@ -319,3 +319,204 @@
     gap: var(--space-5);
   }
 }
+
+/* Taste Comparison Trigger & Modal */
+.lfm-compare-bar {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) dashed var(--border-subtle);
+  display: flex;
+  justify-content: flex-start;
+}
+
+.lfm-compare-trigger {
+  background-color: var(--bg-base);
+  color: var(--accent-term);
+  border: var(--border-width) solid var(--accent-term);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.lfm-compare-trigger:hover {
+  background-color: var(--accent-term);
+  color: var(--bg-base);
+}
+
+.lfm-compare-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: var(--bg-overlay);
+  z-index: var(--z-overlay);
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-4);
+}
+
+.lfm-compare-overlay.active {
+  display: flex;
+}
+
+.lfm-compare-box {
+  width: 100%;
+  max-width: 560px;
+  background-color: var(--bg-base);
+  border: var(--border-width) solid var(--border-default);
+  padding: var(--space-6);
+  font-family: var(--font-mono);
+}
+
+.lfm-compare-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.lfm-compare-title {
+  color: var(--accent-term);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.lfm-compare-close-x {
+  background: transparent;
+  border: none;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.lfm-compare-close-x:hover {
+  color: var(--accent-warn);
+}
+
+.lfm-compare-hint {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  line-height: var(--leading-normal);
+  margin-bottom: var(--space-4);
+}
+
+.lfm-compare-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: var(--border-width) solid var(--border-default);
+  background-color: var(--bg-surface);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.lfm-compare-prompt {
+  color: var(--accent-term);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.lfm-compare-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--fg-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.lfm-compare-submit,
+.lfm-compare-action-btn {
+  background-color: var(--bg-base);
+  color: var(--fg-secondary);
+  border: var(--border-width) solid var(--border-default);
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.lfm-compare-submit:hover,
+.lfm-compare-action-btn:hover {
+  border-color: var(--accent-term);
+  color: var(--accent-term);
+}
+
+.lfm-compare-action-btn.is-primary {
+  border-color: var(--accent-term);
+  color: var(--accent-term);
+}
+
+.lfm-compare-action-btn.is-primary:hover {
+  background-color: var(--accent-term);
+  color: var(--bg-base);
+}
+
+.lfm-compare-status {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  margin-bottom: var(--space-3);
+}
+
+.lfm-compare-status.is-error {
+  color: var(--accent-warn);
+}
+
+.lfm-score-banner {
+  background-color: var(--bg-surface);
+  border: var(--border-width) solid var(--border-subtle);
+  border-left: var(--border-active-width) solid var(--accent-term);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.lfm-score-headline {
+  font-size: var(--text-md);
+  color: var(--fg-primary);
+  margin-bottom: var(--space-2);
+}
+
+.lfm-ascii-bar {
+  font-size: var(--text-sm);
+  color: var(--accent-term);
+  letter-spacing: 0.02em;
+}
+
+.lfm-match-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.lfm-match-item {
+  font-size: var(--text-sm);
+  color: var(--fg-secondary);
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-surface);
+  border: var(--border-width) solid var(--border-subtle);
+}
+
+.lfm-match-prefix {
+  color: var(--accent-term);
+  margin-right: var(--space-2);
+}
+
+.lfm-compare-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

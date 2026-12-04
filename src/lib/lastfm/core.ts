@@ -50,6 +50,29 @@ export interface LastFmUserProfile {
   profileUrl: string;
 }
 
+export interface TasteArtistItem {
+  rank: number;
+  name: string;
+}
+
+export interface TasteAlbumItem {
+  rank: number;
+  name: string;
+  artist: string;
+}
+
+export interface TasteTrackItem {
+  rank: number;
+  name: string;
+  artist: string;
+}
+
+export interface TastePool {
+  artists: TasteArtistItem[];
+  albums: TasteAlbumItem[];
+  tracks: TasteTrackItem[];
+}
+
 export interface LastFmStatsBundle {
   profile: LastFmUserProfile;
   generatedAt: string;
@@ -58,6 +81,7 @@ export interface LastFmStatsBundle {
     '1month': PeriodStats;
     overall?: PeriodStats;
   };
+  tastePool?: TastePool;
 }
 
 const LASTFM_API_BASE = 'https://ws.audioscrobbler.com/2.0/';
@@ -84,6 +108,37 @@ export function extractLastFmImage(images: Array<{ '#text': string; size: string
     }
   }
   return '';
+}
+
+export function toCompactTastePool(stats: PeriodStats): TastePool {
+  return {
+    artists: stats.artists.map((a) => ({ rank: a.rank, name: a.name })),
+    albums: stats.albums.map((a) => ({ rank: a.rank, name: a.name, artist: a.artist })),
+    tracks: stats.tracks.map((t) => ({ rank: t.rank, name: t.name, artist: t.artist })),
+  };
+}
+
+/**
+ * Validates whether a Last.fm username exists and has public chart access.
+ */
+export async function fetchLastFmUserStatus(
+  username: string,
+  apiKey: string
+): Promise<'ok' | 'not_found' | 'private' | 'error'> {
+  if (!username || !apiKey) return 'error';
+
+  try {
+    const url = `${LASTFM_API_BASE}?method=user.getinfo&user=${encodeURIComponent(username)}&api_key=${encodeURIComponent(apiKey)}&format=json`;
+    const res = await fetch(url);
+    const data = await res.json().catch(() => null);
+
+    if (data?.error === 6 || res.status === 404) return 'not_found';
+    if (data?.error === 17) return 'private';
+    if (!res.ok || data?.error || !data?.user) return 'error';
+    return 'ok';
+  } catch {
+    return 'error';
+  }
 }
 
 /**

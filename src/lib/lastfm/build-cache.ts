@@ -8,6 +8,7 @@ import {
   fetchLastFmPeriodStats,
   fetchLastFmUserInfo,
   normalizeAlbumKey,
+  toCompactTastePool,
   type LastFmStatsBundle,
   type PeriodStats,
 } from './core';
@@ -124,7 +125,7 @@ export async function getBuildTimeStatsBundle(
     const forceRefresh =
       process.env?.FORCE_REFRESH_DOCS === '1' || process.env?.FORCE_REFRESH_DOCS === 'true';
 
-    if (disk && !forceRefresh && disk.ageMs < CACHE_TTL_MS) {
+    if (disk && !forceRefresh && disk.ageMs < CACHE_TTL_MS && disk.bundle.tastePool) {
       memoryBundle = disk.bundle;
       return disk.bundle;
     }
@@ -137,10 +138,11 @@ export async function getBuildTimeStatsBundle(
       return null;
     }
 
-    const [profile, stats7d, stats1m, reviewMap] = await Promise.all([
+    const [profile, stats7d, stats1m, statsOverall50, reviewMap] = await Promise.all([
       fetchLastFmUserInfo(username, apiKey),
       fetchLastFmPeriodStats(username, apiKey, '7day', 6, resolveArtistImageBuildTime),
       fetchLastFmPeriodStats(username, apiKey, '1month', 6, resolveArtistImageBuildTime),
+      fetchLastFmPeriodStats(username, apiKey, 'overall', 50),
       buildAlbumReviewMap(),
     ]);
 
@@ -161,6 +163,7 @@ export async function getBuildTimeStatsBundle(
         '7day': attachReviewLinks(stats7d, reviewMap),
         '1month': attachReviewLinks(stats1m, reviewMap),
       },
+      tastePool: statsOverall50 ? toCompactTastePool(statsOverall50) : disk?.bundle.tastePool,
     };
 
     memoryBundle = bundle;

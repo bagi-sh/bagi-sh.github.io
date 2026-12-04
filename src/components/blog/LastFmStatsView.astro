@@ -83,6 +83,12 @@ const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
             </button>
           </div>
         </div>
+
+        <div class="lfm-compare-bar">
+          <button type="button" class="lfm-compare-trigger" id="lfm-compare-trigger">
+            {t('lastfm.compareBtn')}
+          </button>
+        </div>
       </header>
 
       {/* Box 2: Top 6 Albums (3x2 Grid + Ordered List with Review Links) */}
@@ -112,6 +118,66 @@ const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
 
     {/* Right Sticky Categories Sidebar */}
     <CategoriesSidebar lang={lang} categories={categories} activeCategory="musics" />
+  </div>
+
+  {/* Taste Comparison Modal */}
+  <div
+    class="lfm-compare-overlay"
+    id="lfm-compare-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    data-loading={t('lastfm.compareLoading')}
+    data-headline={t('lastfm.compareHeadline')}
+    data-err-not-found={t('lastfm.compareErrNotFound')}
+    data-err-private={t('lastfm.compareErrPrivate')}
+    data-err-generic={t('lastfm.compareErrGeneric')}
+  >
+    <div class="lfm-compare-box">
+      <div class="lfm-compare-header">
+        <span class="lfm-compare-title">{t('lastfm.compareTitle')}</span>
+        <button type="button" class="lfm-compare-close-x" id="lfm-compare-close-x" aria-label={t('lastfm.compareClose')}>
+          [x]
+        </button>
+      </div>
+
+      <p class="lfm-compare-hint">{t('lastfm.compareHint')}</p>
+
+      <form class="lfm-compare-form" id="lfm-compare-form">
+        <label for="lfm-visitor-input" class="lfm-compare-prompt">user@lastfm:~$</label>
+        <input
+          type="text"
+          id="lfm-visitor-input"
+          class="lfm-compare-input"
+          placeholder={t('lastfm.comparePlaceholder')}
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="lfm-compare-submit" id="lfm-compare-submit">
+          {t('lastfm.compareSubmit')}
+        </button>
+      </form>
+
+      <p class="lfm-compare-status" id="lfm-compare-status" hidden></p>
+
+      <div class="lfm-compare-result" id="lfm-compare-result" hidden>
+        <div class="lfm-score-banner">
+          <div class="lfm-score-headline" id="lfm-score-headline"></div>
+          <div class="lfm-ascii-bar" id="lfm-ascii-bar"></div>
+        </div>
+
+        <ul class="lfm-match-list" id="lfm-match-list"></ul>
+
+        <div class="lfm-compare-actions">
+          <button type="button" class="lfm-compare-action-btn is-primary" id="lfm-compare-reroll">
+            {t('lastfm.compareReroll')}
+          </button>
+          <button type="button" class="lfm-compare-action-btn" id="lfm-compare-close-btn">
+            {t('lastfm.compareClose')}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>

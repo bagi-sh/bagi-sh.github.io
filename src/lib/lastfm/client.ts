@@ -13,6 +13,14 @@ import {
   type PeriodStats,
   type StatsPeriod,
 } from './core';
+import {
+  compareTastePools,
+  getLastVisitorUsername,
+  pickRandomMatches,
+  resolveHostTastePool,
+  resolveVisitorTastePool,
+  type TasteComparisonResult,
+} from './taste-compare';
 
 const STORAGE_KEY = 'bagi_lastfm_stats_v1';
 
@@ -346,6 +354,155 @@ export function initLastFmStatsPage(): void {
         selectPeriod(period);
       }
     });
+  });
+
+  // --- Interactive Taste Comparison Modal ---
+  const compareTrigger = document.getElementById('lfm-compare-trigger');
+  const compareModal = document.getElementById('lfm-compare-modal');
+  const compareCloseX = document.getElementById('lfm-compare-close-x');
+  const compareCloseBtn = document.getElementById('lfm-compare-close-btn');
+  const compareForm = document.getElementById('lfm-compare-form') as HTMLFormElement | null;
+  const visitorInput = document.getElementById('lfm-visitor-input') as HTMLInputElement | null;
+  const compareStatus = document.getElementById('lfm-compare-status');
+  const compareResultEl = document.getElementById('lfm-compare-result');
+  const scoreHeadlineEl = document.getElementById('lfm-score-headline');
+  const asciiBarEl = document.getElementById('lfm-ascii-bar');
+  const matchListEl = document.getElementById('lfm-match-list');
+  const rerollBtn = document.getElementById('lfm-compare-reroll');
+
+  let lastComparison: TasteComparisonResult | null = null;
+  let lastShownTexts: string[] = [];
+
+  function renderAsciiBar(pct: number): string {
+    const total = 20;
+    const filled = Math.round((pct / 100) * total);
+    return `[${'█'.repeat(filled)}${'░'.repeat(total - filled)}] ${pct}%`;
+  }
+
+  function renderMatchItems(): void {
+    if (!lastComparison || !matchListEl) return;
+    const picked = pickRandomMatches(lastComparison.candidates, lastShownTexts, 5);
+    lastShownTexts = picked.map((m) => m.text);
+
+    matchListEl.innerHTML = picked
+      .map(
+        (m) => `
+      <li class="lfm-match-item">
+        <span class="lfm-match-prefix">&gt;</span>${escapeHtml(m.text)}
+      </li>
+    `
+      )
+      .join('');
+  }
+
+  function setCompareStatus(msg: string, isError = false): void {
+    if (!compareStatus) return;
+    compareStatus.textContent = msg;
+    compareStatus.classList.toggle('is-error', isError);
+    compareStatus.hidden = !msg;
+  }
+
+  function openCompareModal(): void {
+    if (!compareModal) return;
+    if (visitorInput && !visitorInput.value) {
+      visitorInput.value = getLastVisitorUsername();
+    }
+    compareModal.classList.add('active');
+    compareModal.setAttribute('aria-hidden', 'false');
+    visitorInput?.focus();
+
+    // If user already compared in this session, re-roll matches automatically on reopen
+    if (lastComparison && compareResultEl && !compareResultEl.hidden) {
+      renderMatchItems();
+    }
+  }
+
+  function closeCompareModal(): void {
+    if (!compareModal) return;
+    compareModal.classList.remove('active');
+    compareModal.setAttribute('aria-hidden', 'true');
+  }
+
+  async function runComparison(visitorName: string): Promise<void> {
+    if (!compareModal || !compareResultEl) return;
+
+    const loadingText = compareModal.dataset.loading || 'fetching...';
+    const headlinePrefix = compareModal.dataset.headline || 'match:';
+    const errNotFound = compareModal.dataset.errNotFound || 'User not found.';
+    const errPrivate = compareModal.dataset.errPrivate || 'Private profile.';
+    const errGeneric = compareModal.dataset.errGeneric || 'Comparison failed.';
+
+    compareResultEl.hidden = true;
+    setCompareStatus(loadingText, false);
+
+    const [hostPool, visitorRes] = await Promise.all([
+      resolveHostTastePool(staticBundle?.tastePool, username, apiKey),
+      resolveVisitorTastePool(visitorName, apiKey),
+    ]);
+
+    if (!hostPool) {
+      setCompareStatus(errGeneric, true);
+      return;
+    }
+
+    if (visitorRes.status === 'not_found') {
+      setCompareStatus(errNotFound, true);
+      return;
+    }
+
+    if (visitorRes.status === 'private' || !visitorRes.pool) {
+      setCompareStatus(
+        visitorRes.status === 'error' ? errGeneric : errPrivate,
+        true
+      );
+      return;
+    }
+
+    setCompareStatus('');
+    lastComparison = compareTastePools(
+      hostPool,
+      visitorRes.pool,
+      visitorRes.username,
+      visitorRes.fromCache,
+      lang
+    );
+    lastShownTexts = [];
+
+    if (scoreHeadlineEl) {
+      scoreHeadlineEl.textContent = `${headlinePrefix} ${lastComparison.percentage}% (${lastComparison.visitorUsername})`;
+    }
+    if (asciiBarEl) {
+      asciiBarEl.textContent = renderAsciiBar(lastComparison.percentage);
+    }
+
+    renderMatchItems();
+    compareResultEl.hidden = false;
+  }
+
+  compareTrigger?.addEventListener('click', openCompareModal);
+  compareCloseX?.addEventListener('click', closeCompareModal);
+  compareCloseBtn?.addEventListener('click', closeCompareModal);
+
+  compareModal?.addEventListener('click', (e) => {
+    if (e.target === compareModal) closeCompareModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && compareModal?.classList.contains('active')) {
+      closeCompareModal();
+    }
+  });
+
+  compareForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nick = visitorInput?.value.trim() || '';
+    if (nick) {
+      runComparison(nick);
+    }
+  });
+
+  rerollBtn?.addEventListener('click', () => {
+    renderMatchItems();
   });
 
   bootstrap();
