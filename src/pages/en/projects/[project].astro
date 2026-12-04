@@ -2,6 +2,7 @@
 import LayoutGlobal from '../../../layouts/LayoutGlobal.astro';
 import { projects, type ProjectEntry } from '../../../data/projects';
 import { getProjectDocs } from '../../../lib/github-docs';
+import { getProjectDocsUrl, getProjectUrl } from '../../../lib/navigation';
 
 export async function getStaticPaths() {
   return projects.map((project) => ({
@@ -16,7 +17,7 @@ interface Props {
 
 const { project } = Astro.props;
 const projectDocs = project.docs ? await getProjectDocs(project) : null;
-const switchedPath = `/pt/projects/${project.slug}/`;
+const switchedPath = getProjectUrl('pt', project.slug);
 ---
 
 <LayoutGlobal
@@ -50,7 +51,7 @@ const switchedPath = `/pt/projects/${project.slug}/`;
 
     {project.docs && (
       <div class="project-actions">
-        <a href={`/en/docs/${project.slug}/`} class="btn-primary-docs">
+        <a href={getProjectDocsUrl('en', project.slug)} class="btn-primary-docs">
           <span class="btn-icon">&rarr;</span>
           <span class="btn-text">Read The Documentation ({project.title} Book)</span>
         </a>

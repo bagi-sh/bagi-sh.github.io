@@ -29,6 +29,29 @@ export function normalizePath(pathname: string): string {
 }
 
 /**
+ * Resolves the base path for a navigation item defined in `config/navigation.ts`.
+ */
+export function getNavBasePath(id: string, lang: Lang): string {
+  const item = headerNavItems.find((nav) => nav.id === id);
+  return normalizePath(item ? item.getPath(lang) : `/${lang}/${id}/`);
+}
+
+/**
+ * Resolves a project's documentation URL following `config/navigation.ts`.
+ */
+export function getProjectDocsUrl(lang: Lang, projectSlug: string, docSlug?: string): string {
+  const base = getNavBasePath('docs', lang);
+  return docSlug ? `${base}${projectSlug}/${docSlug}/` : `${base}${projectSlug}/`;
+}
+
+/**
+ * Resolves a project's overview URL following `config/navigation.ts`.
+ */
+export function getProjectUrl(lang: Lang, projectSlug: string): string {
+  return `${getNavBasePath('projects', lang)}${projectSlug}/`;
+}
+
+/**
  * Generates header navigation links with active state detection.
  */
 export function getResolvedHeaderNav(currentPathname: string, lang: Lang): ResolvedNavLink[] {

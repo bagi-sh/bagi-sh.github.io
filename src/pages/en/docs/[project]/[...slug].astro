@@ -4,6 +4,7 @@ import { projects, type ProjectEntry } from '../../../../data/projects';
 import { getProjectDocs, type DocItem, type DocsTreeNode } from '../../../../lib/github-docs';
 import DocsSidebar from '../../../../components/docs/DocsSidebar.astro';
 import DocsPagination from '../../../../components/docs/DocsPagination.astro';
+import { getNavBasePath, getProjectUrl } from '../../../../lib/navigation';
 
 export async function getStaticPaths() {
   const paths = [];
@@ -43,14 +44,14 @@ const { project, doc, tree } = Astro.props;
   title={`${doc.title} | ${project.title} Book`}
   description={`${doc.title} - ${project.title} technical documentation`}
   lang="en"
-  switchedPath="/pt/docs/"
+  switchedPath={getNavBasePath('docs', 'pt')}
 >
   <div class="docs-viewport">
     <!-- Desktop Sidebar -->
     <aside class="docs-sidebar-desktop">
       <div class="sidebar-sticky">
         <div class="sidebar-project-header">
-          <a href={`/en/projects/${project.slug}/`} class="sidebar-back-link">
+          <a href={getProjectUrl('en', project.slug)} class="sidebar-back-link">
             &larr; Back to {project.title}
           </a>
           <h2 class="sidebar-title">:: {project.title} Book</h2>

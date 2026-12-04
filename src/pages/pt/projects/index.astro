@@ -2,6 +2,7 @@
 import LayoutGlobal from '../../../layouts/LayoutGlobal.astro';
 import { projects } from '../../../data/projects';
 import { useTranslations } from '../../../i18n/ui';
+import { getNavBasePath, getProjectDocsUrl, getProjectUrl } from '../../../lib/navigation';
 
 const lang = 'pt';
 const t = useTranslations(lang);
@@ -11,7 +12,7 @@ const t = useTranslations(lang);
   title={t('projects.metaTitle')}
   description={t('projects.metaDesc')}
   lang={lang}
-  switchedPath="/en/projects/"
+  switchedPath={getNavBasePath('projects', 'en')}
 >
   <div class="projects-index-container">
     <header class="projects-index-header">
@@ -28,12 +29,12 @@ const t = useTranslations(lang);
           <h2 class="project-title">{project.title}</h2>
           <p class="project-desc">{project.description}</p>
           <div class="project-card-actions">
-            <a href={`/${lang}/projects/${project.slug}/`} class="btn-overview">
+            <a href={getProjectUrl(lang, project.slug)} class="btn-overview">
               <span>{t('projects.overviewBtn')}</span>
               <span class="arrow">&rarr;</span>
             </a>
             {project.docs && (
-              <a href={`/${lang}/docs/${project.slug}/`} class="btn-docs">
+              <a href={getProjectDocsUrl('en', project.slug)} class="btn-docs">
                 {t('projects.readBookBtn')}
               </a>
             )}

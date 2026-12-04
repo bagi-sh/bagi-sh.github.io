@@ -1,6 +1,7 @@
 ---
 import LayoutGlobal from '../../../layouts/LayoutGlobal.astro';
 import { projects } from '../../../data/projects';
+import { getNavBasePath, getProjectDocsUrl, getProjectUrl } from '../../../lib/navigation';
 
 const docsProjects = projects.filter((p) => p.docs);
 ---
@@ -9,7 +10,7 @@ const docsProjects = projects.filter((p) => p.docs);
   title="Documentação Técnica | Bagi-sh"
   description="Livros de documentação técnica, manuais de arquitetura de baixo nível e guias de engenharia."
   lang="pt"
-  switchedPath="/en/docs/"
+  switchedPath={getNavBasePath('docs', 'en')}
 >
   <div class="docs-index-container">
     <header class="docs-index-header">
@@ -31,11 +32,11 @@ const docsProjects = projects.filter((p) => p.docs);
           <p class="project-desc">{project.description}</p>
 
           <div class="project-card-actions">
-            <a href={`/en/docs/${project.slug}/`} class="btn-read-book">
+            <a href={getProjectDocsUrl('en', project.slug)} class="btn-read-book">
               <span>Acessar Documentação (The Book)</span>
               <span class="arrow">&rarr;</span>
             </a>
-            <a href={`/pt/projects/${project.slug}/`} class="btn-project-overview">
+            <a href={getProjectUrl('pt', project.slug)} class="btn-project-overview">
               README do Projeto
             </a>
           </div>

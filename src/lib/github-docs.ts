@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ProjectEntry } from '../data/projects';
 import { renderMarkdown } from './markdown';
+import { getProjectDocsUrl, getProjectUrl } from './navigation';
 
 export interface DocItem {
   rawPath: string; // e.g. "01-getting-started/01-installation.md"
@@ -39,8 +40,10 @@ const docsCache = new Map<string, ProjectDocs>();
 const inFlightDocs = new Map<string, Promise<ProjectDocs>>();
 
 const CACHE_DIR = path.resolve(process.cwd(), '.cache/github-docs');
+const CACHE_SCHEMA_VERSION = 2;
 
 interface DiskCachePayload {
+  schemaVersion?: number;
   sourceSignature: string; // "sha:<commit>" or "local:<maxMtime>"
   timestamp: number;
   readmeHtml: string;
@@ -128,7 +131,9 @@ function readDiskCacheRaw(project: ProjectEntry): DiskCachePayload | null {
   try {
     const cacheFile = path.join(CACHE_DIR, `${project.slug}.json`);
     if (!fs.existsSync(cacheFile)) return null;
-    return JSON.parse(fs.readFileSync(cacheFile, 'utf-8')) as DiskCachePayload;
+    const payload = JSON.parse(fs.readFileSync(cacheFile, 'utf-8')) as DiskCachePayload;
+    if (payload.schemaVersion !== CACHE_SCHEMA_VERSION) return null;
+    return payload;
   } catch {
     return null;
   }
@@ -155,6 +160,7 @@ function writeDiskCache(project: ProjectEntry, data: ProjectDocs, sourceSignatur
     fs.mkdirSync(CACHE_DIR, { recursive: true });
     const cacheFile = path.join(CACHE_DIR, `${project.slug}.json`);
     const payload: DiskCachePayload = {
+      schemaVersion: CACHE_SCHEMA_VERSION,
       sourceSignature,
       timestamp: Date.now(),
       readmeHtml: data.readmeHtml,
@@ -475,13 +481,13 @@ async function buildProjectDocs(project: ProjectEntry): Promise<ProjectDocs> {
       slug = cleanParts.join('/');
     }
 
-    const fullSlug = slug ? `/en/docs/${project.slug}/${slug}/` : `/en/docs/${project.slug}/`;
+    const fullSlug = getProjectDocsUrl('en', project.slug, slug || undefined);
     const title = extractTitle(file.content, fileName);
 
     // Build breadcrumbs
     const breadcrumbs: Array<{ label: string; href?: string }> = [
-      { label: project.title, href: `/en/projects/${project.slug}/` },
-      { label: 'Documentation', href: `/en/docs/${project.slug}/` },
+      { label: project.title, href: getProjectUrl('en', project.slug) },
+      { label: 'Documentation', href: getProjectDocsUrl('en', project.slug) },
     ];
 
     if (!isRootEntry) {
@@ -643,7 +649,7 @@ async function buildProjectDocs(project: ProjectEntry): Promise<ProjectDocs> {
 
         // If target is root index or readme
         if (resolvedRaw === 'index.md' || resolvedRaw === 'README.md' || resolvedRaw === '.') {
-          return `[${text}](/en/docs/${project.slug}/${hashSuffix})`;
+          return `[${text}](${getProjectDocsUrl('en', project.slug)}${hashSuffix})`;
         }
 
         return origMatch;
