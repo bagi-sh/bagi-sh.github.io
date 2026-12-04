@@ -6,7 +6,7 @@ import { renderMarkdown } from './markdown';
 export interface DocItem {
   rawPath: string; // e.g. "01-getting-started/01-installation.md"
   slug: string; // e.g. "getting-started/installation" (or "" for index.md)
-  fullSlug: string; // e.g. "/en/doc/syncdap/getting-started/installation/"
+  fullSlug: string; // e.g. "/en/docs/syncdap/getting-started/installation/"
   title: string;
   rawContent: string;
   renderedHtml: string;
@@ -475,13 +475,13 @@ async function buildProjectDocs(project: ProjectEntry): Promise<ProjectDocs> {
       slug = cleanParts.join('/');
     }
 
-    const fullSlug = slug ? `/en/doc/${project.slug}/${slug}/` : `/en/doc/${project.slug}/`;
+    const fullSlug = slug ? `/en/docs/${project.slug}/${slug}/` : `/en/docs/${project.slug}/`;
     const title = extractTitle(file.content, fileName);
 
     // Build breadcrumbs
     const breadcrumbs: Array<{ label: string; href?: string }> = [
       { label: project.title, href: `/en/projects/${project.slug}/` },
-      { label: 'Documentation', href: `/en/doc/${project.slug}/` },
+      { label: 'Documentation', href: `/en/docs/${project.slug}/` },
     ];
 
     if (!isRootEntry) {
@@ -643,7 +643,7 @@ async function buildProjectDocs(project: ProjectEntry): Promise<ProjectDocs> {
 
         // If target is root index or readme
         if (resolvedRaw === 'index.md' || resolvedRaw === 'README.md' || resolvedRaw === '.') {
-          return `[${text}](/en/doc/${project.slug}/${hashSuffix})`;
+          return `[${text}](/en/docs/${project.slug}/${hashSuffix})`;
         }
 
         return origMatch;
