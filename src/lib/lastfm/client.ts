@@ -12,11 +12,12 @@ import {
   type LastFmStatsBundle,
   type PeriodStats,
   type StatsPeriod,
-} from './core';
+} from "./core";
 import {
   fetchListenBrainzPeriodStats,
   fetchListenBrainzUserInfo,
-} from './listenbrainz';
+  LISTENBRAINZ_USERNAME,
+} from "./listenbrainz";
 import {
   compareTastePools,
   getLastVisitorProvider,
@@ -26,9 +27,9 @@ import {
   resolveVisitorTastePool,
   type MusicProvider,
   type TasteComparisonResult,
-} from './taste-compare';
+} from "./taste-compare";
 
-const STORAGE_KEY = 'bagi_lastfm_stats_v1';
+const STORAGE_KEY = "bagi_lastfm_stats_v2";
 
 interface LocalStorageCache {
   totalScrobbles: number;
@@ -43,7 +44,7 @@ interface LocalStorageCache {
  */
 async function resolveArtistImageRuntime(
   artistName: string,
-  fallbackAlbumImg: string
+  fallbackAlbumImg: string,
 ): Promise<string> {
   if (fallbackAlbumImg) return fallbackAlbumImg;
 
@@ -53,14 +54,14 @@ async function resolveArtistImageRuntime(
     if (res.ok) {
       const json = await res.json();
       const art = json?.results?.[0]?.artworkUrl100;
-      if (art && typeof art === 'string') {
-        return art.replace('100x100bb', '300x300bb');
+      if (art && typeof art === "string") {
+        return art.replace("100x100bb", "300x300bb");
       }
     }
   } catch {
     // Ignore and use fallback
   }
-  return '';
+  return "";
 }
 
 function readLocalCache(): LocalStorageCache | null {
@@ -80,9 +81,11 @@ function writeLocalCache(cache: LocalStorageCache): void {
   }
 }
 
-function buildReviewLookupFromBundle(bundle: LastFmStatsBundle): Map<string, { pt?: string; en?: string }> {
+function buildReviewLookupFromBundle(
+  bundle: LastFmStatsBundle,
+): Map<string, { pt?: string; en?: string }> {
   const map = new Map<string, { pt?: string; en?: string }>();
-  for (const periodKey of ['7day', '1month'] as const) {
+  for (const periodKey of ["7day", "1month"] as const) {
     const p = bundle.periods[periodKey];
     if (!p) continue;
     for (const alb of p.albums) {
@@ -96,7 +99,7 @@ function buildReviewLookupFromBundle(bundle: LastFmStatsBundle): Map<string, { p
 
 function attachReviewUrls(
   albums: LastFmAlbumStat[],
-  reviewMap: Map<string, { pt?: string; en?: string }>
+  reviewMap: Map<string, { pt?: string; en?: string }>,
 ): LastFmAlbumStat[] {
   return albums.map((alb) => {
     const found = reviewMap.get(normalizeAlbumKey(alb.artist, alb.name));
@@ -106,38 +109,39 @@ function attachReviewUrls(
 
 function escapeHtml(str: string): string {
   return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 export function initLastFmStatsPage(): void {
-  const root = document.getElementById('lastfm-stats-root');
+  const root = document.getElementById("lastfm-stats-root");
   if (!root) return;
 
-  const apiKey = root.dataset.apiKey || '';
-  const username = root.dataset.username || '';
-  const lbUsername = root.dataset.lbUsername || '';
-  const lang = (root.dataset.lang === 'en' ? 'en' : 'pt') as 'pt' | 'en';
-  const reviewLabel = root.dataset.reviewLabel || 'review';
-  const scrobblesLabel = root.dataset.scrobblesLabel || 'scrobbles';
-  const syncLabelLive = root.dataset.syncLive || 'synced';
-  const syncLabelCached = root.dataset.syncCached || 'cached';
-  const syncLabelFetching = root.dataset.syncFetching || 'fetching...';
+  const apiKey = root.dataset.apiKey || "";
+  const username = root.dataset.username || "";
+  const lbUsername = root.dataset.lbUsername || LISTENBRAINZ_USERNAME;
+  const lang = (root.dataset.lang === "en" ? "en" : "pt") as "pt" | "en";
+  const reviewLabel = root.dataset.reviewLabel || "review";
+  const scrobblesLabel = root.dataset.scrobblesLabel || "scrobbles";
+  const syncLabelLive = root.dataset.syncLive || "synced";
+  const syncLabelCached = root.dataset.syncCached || "cached";
+  const syncLabelFetching = root.dataset.syncFetching || "fetching...";
 
-  const scrobblesEl = document.getElementById('lfm-total-scrobbles');
-  const artistsCountEl = document.getElementById('lfm-total-artists');
-  const syncStatusEl = document.getElementById('lfm-sync-status');
+  const scrobblesEl = document.getElementById("lfm-total-scrobbles");
+  const artistsCountEl = document.getElementById("lfm-total-artists");
+  const syncStatusEl = document.getElementById("lfm-sync-status");
 
-  const albumsGridEl = document.getElementById('lfm-albums-grid');
-  const albumsListEl = document.getElementById('lfm-albums-list');
-  const artistsGridEl = document.getElementById('lfm-artists-grid');
-  const artistsListEl = document.getElementById('lfm-artists-list');
-  const tracksListEl = document.getElementById('lfm-tracks-list');
-  const filterBtns = root.querySelectorAll<HTMLButtonElement>('.period-filter-btn');
+  const albumsGridEl = document.getElementById("lfm-albums-grid");
+  const albumsListEl = document.getElementById("lfm-albums-list");
+  const artistsGridEl = document.getElementById("lfm-artists-grid");
+  const artistsListEl = document.getElementById("lfm-artists-list");
+  const tracksListEl = document.getElementById("lfm-tracks-list");
+  const filterBtns =
+    root.querySelectorAll<HTMLButtonElement>(".period-filter-btn");
 
-  let activePeriod: StatsPeriod = '7day';
+  let activePeriod: StatsPeriod = "7day";
   let staticBundle: LastFmStatsBundle | null = null;
   let reviewMap = new Map<string, { pt?: string; en?: string }>();
   let localCache = readLocalCache();
@@ -146,7 +150,7 @@ export function initLastFmStatsPage(): void {
   function setSyncStatus(text: string, isLive = false) {
     if (!syncStatusEl) return;
     syncStatusEl.textContent = text;
-    syncStatusEl.classList.toggle('is-live', isLive);
+    syncStatusEl.classList.toggle("is-live", isLive);
   }
 
   function renderPeriod(periodData: PeriodStats) {
@@ -165,15 +169,16 @@ export function initLastFmStatsPage(): void {
             </a>
           `;
         })
-        .join('');
+        .join("");
 
       albumsListEl.innerHTML = periodData.albums
         .slice(0, 6)
         .map((alb) => {
-          const reviewUrl = alb.reviewUrls?.[lang] || alb.reviewUrls?.pt || alb.reviewUrls?.en;
+          const reviewUrl =
+            alb.reviewUrls?.[lang] || alb.reviewUrls?.pt || alb.reviewUrls?.en;
           const reviewLink = reviewUrl
             ? ` <a href="${escapeHtml(reviewUrl)}" class="review-badge">[${escapeHtml(reviewLabel)} ->]</a>`
-            : '';
+            : "";
           return `
             <li class="lfm-rank-item">
               <span class="rank-num">0${alb.rank}.</span>
@@ -184,7 +189,7 @@ export function initLastFmStatsPage(): void {
             </li>
           `;
         })
-        .join('');
+        .join("");
     }
 
     // 2. Artists Grid (3x2) + Ordered List
@@ -202,7 +207,7 @@ export function initLastFmStatsPage(): void {
             </a>
           `;
         })
-        .join('');
+        .join("");
 
       artistsListEl.innerHTML = periodData.artists
         .slice(0, 6)
@@ -215,9 +220,9 @@ export function initLastFmStatsPage(): void {
               <span class="rank-sub">${art.playcount} ${escapeHtml(scrobblesLabel)}</span>
             </div>
           </li>
-        `
+        `,
         )
-        .join('');
+        .join("");
     }
 
     // 3. Tracks List: {pos} {title} - {artist} | {scrobbles}
@@ -234,21 +239,22 @@ export function initLastFmStatsPage(): void {
             <span class="track-sep">|</span>
             <span class="track-plays">${trk.playcount} ${escapeHtml(scrobblesLabel)}</span>
           </li>
-        `
+        `,
         )
-        .join('');
+        .join("");
     }
   }
 
   async function selectPeriod(period: StatsPeriod, forceRemote = false) {
     activePeriod = period;
     filterBtns.forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.period === period);
+      btn.classList.toggle("is-active", btn.dataset.period === period);
     });
 
     // Check if localStorage has fresher or on-demand data
     const cachedPeriod = localCache?.periods?.[period];
-    const staticPeriod = period !== 'overall' ? staticBundle?.periods?.[period] : undefined;
+    const staticPeriod =
+      period !== "overall" ? staticBundle?.periods?.[period] : undefined;
 
     const isLocalFresh =
       cachedPeriod &&
@@ -264,7 +270,12 @@ export function initLastFmStatsPage(): void {
       return;
     }
 
-    if (!forceRemote && staticPeriod && (remoteTotalScrobbles === null || (staticBundle?.profile.totalScrobbles ?? 0) >= remoteTotalScrobbles)) {
+    if (
+      !forceRemote &&
+      staticPeriod &&
+      (remoteTotalScrobbles === null ||
+        (staticBundle?.profile.totalScrobbles ?? 0) >= remoteTotalScrobbles)
+    ) {
       renderPeriod(staticPeriod);
       setSyncStatus(syncLabelCached, false);
       return;
@@ -279,7 +290,7 @@ export function initLastFmStatsPage(): void {
           lbUsername,
           period,
           6,
-          resolveArtistImageRuntime
+          resolveArtistImageRuntime,
         )
       : null;
 
@@ -289,7 +300,7 @@ export function initLastFmStatsPage(): void {
         apiKey,
         period,
         6,
-        resolveArtistImageRuntime
+        resolveArtistImageRuntime,
       );
     }
 
@@ -299,7 +310,8 @@ export function initLastFmStatsPage(): void {
         albums: attachReviewUrls(liveData.albums, reviewMap),
       };
 
-      const nextScrobbles = remoteTotalScrobbles ?? staticBundle?.profile.totalScrobbles ?? 0;
+      const nextScrobbles =
+        remoteTotalScrobbles ?? staticBundle?.profile.totalScrobbles ?? 0;
       localCache = {
         totalScrobbles: nextScrobbles,
         updatedAt: new Date().toISOString(),
@@ -320,16 +332,18 @@ export function initLastFmStatsPage(): void {
   async function bootstrap() {
     // 1. Load static JSON snapshot first for instant paint
     try {
-      const res = await fetch('/data/lastfm-stats.json');
+      const res = await fetch("/data/lastfm-stats.json");
       if (res.ok) {
         staticBundle = (await res.json()) as LastFmStatsBundle;
         reviewMap = buildReviewLookupFromBundle(staticBundle);
 
         if (scrobblesEl && staticBundle.profile.totalScrobbles) {
-          scrobblesEl.textContent = staticBundle.profile.totalScrobbles.toLocaleString();
+          scrobblesEl.textContent =
+            staticBundle.profile.totalScrobbles.toLocaleString();
         }
         if (artistsCountEl && staticBundle.profile.artistCount) {
-          artistsCountEl.textContent = staticBundle.profile.artistCount.toLocaleString();
+          artistsCountEl.textContent =
+            staticBundle.profile.artistCount.toLocaleString();
         }
       }
     } catch {
@@ -337,27 +351,32 @@ export function initLastFmStatsPage(): void {
     }
 
     // Render initial 7day immediately
-    await selectPeriod('7day');
+    await selectPeriod("7day");
 
     // 2. Check remote listen count (ListenBrainz primary, Last.fm fallback)
     if (lbUsername || (apiKey && username)) {
-      let remoteProfile = lbUsername ? await fetchListenBrainzUserInfo(lbUsername) : null;
+      let remoteProfile = lbUsername
+        ? await fetchListenBrainzUserInfo(lbUsername)
+        : null;
       if (!remoteProfile && apiKey && username) {
         remoteProfile = await fetchLastFmUserInfo(username, apiKey);
       }
       if (remoteProfile) {
         remoteTotalScrobbles = remoteProfile.totalScrobbles;
         if (scrobblesEl) {
-          scrobblesEl.textContent = remoteProfile.totalScrobbles.toLocaleString();
+          scrobblesEl.textContent =
+            remoteProfile.totalScrobbles.toLocaleString();
         }
         if (artistsCountEl && remoteProfile.artistCount) {
-          artistsCountEl.textContent = remoteProfile.artistCount.toLocaleString();
+          artistsCountEl.textContent =
+            remoteProfile.artistCount.toLocaleString();
         }
 
         const knownScrobbles =
-          localCache?.periods?.[activePeriod] && localCache.totalScrobbles >= remoteProfile.totalScrobbles
+          localCache?.periods?.[activePeriod] &&
+          localCache.totalScrobbles >= remoteProfile.totalScrobbles
             ? localCache.totalScrobbles
-            : staticBundle?.profile.totalScrobbles ?? 0;
+            : (staticBundle?.profile.totalScrobbles ?? 0);
 
         if (remoteProfile.totalScrobbles > knownScrobbles) {
           await selectPeriod(activePeriod, true);
@@ -369,7 +388,7 @@ export function initLastFmStatsPage(): void {
   }
 
   filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener("click", () => {
       const period = btn.dataset.period as StatsPeriod;
       if (period && period !== activePeriod) {
         selectPeriod(period);
@@ -378,20 +397,25 @@ export function initLastFmStatsPage(): void {
   });
 
   // --- Interactive Taste Comparison Modal ---
-  const compareTrigger = document.getElementById('lfm-compare-trigger');
-  const compareModal = document.getElementById('lfm-compare-modal');
-  const compareCloseX = document.getElementById('lfm-compare-close-x');
-  const compareCloseBtn = document.getElementById('lfm-compare-close-btn');
-  const compareForm = document.getElementById('lfm-compare-form') as HTMLFormElement | null;
-  const visitorInput = document.getElementById('lfm-visitor-input') as HTMLInputElement | null;
-  const compareStatus = document.getElementById('lfm-compare-status');
-  const compareResultEl = document.getElementById('lfm-compare-result');
-  const scoreHeadlineEl = document.getElementById('lfm-score-headline');
-  const asciiBarEl = document.getElementById('lfm-ascii-bar');
-  const matchListEl = document.getElementById('lfm-match-list');
-  const rerollBtn = document.getElementById('lfm-compare-reroll');
-  const providerBtns = document.querySelectorAll<HTMLButtonElement>('.lfm-provider-btn');
-  const disclaimerEl = document.getElementById('lfm-lastfm-disclaimer');
+  const compareTrigger = document.getElementById("lfm-compare-trigger");
+  const compareModal = document.getElementById("lfm-compare-modal");
+  const compareCloseX = document.getElementById("lfm-compare-close-x");
+  const compareCloseBtn = document.getElementById("lfm-compare-close-btn");
+  const compareForm = document.getElementById(
+    "lfm-compare-form",
+  ) as HTMLFormElement | null;
+  const visitorInput = document.getElementById(
+    "lfm-visitor-input",
+  ) as HTMLInputElement | null;
+  const compareStatus = document.getElementById("lfm-compare-status");
+  const compareResultEl = document.getElementById("lfm-compare-result");
+  const scoreHeadlineEl = document.getElementById("lfm-score-headline");
+  const asciiBarEl = document.getElementById("lfm-ascii-bar");
+  const matchListEl = document.getElementById("lfm-match-list");
+  const rerollBtn = document.getElementById("lfm-compare-reroll");
+  const providerBtns =
+    document.querySelectorAll<HTMLButtonElement>(".lfm-provider-btn");
+  const disclaimerEl = document.getElementById("lfm-lastfm-disclaimer");
 
   let selectedProvider: MusicProvider = getLastVisitorProvider();
   let lastComparison: TasteComparisonResult | null = null;
@@ -400,16 +424,16 @@ export function initLastFmStatsPage(): void {
   function syncProviderUI(provider: MusicProvider): void {
     selectedProvider = provider;
     providerBtns.forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.provider === provider);
+      btn.classList.toggle("is-active", btn.dataset.provider === provider);
     });
     if (disclaimerEl) {
-      disclaimerEl.hidden = provider !== 'lastfm';
+      disclaimerEl.hidden = provider !== "lastfm";
     }
     if (visitorInput) {
       const ph =
-        provider === 'listenbrainz'
-          ? compareModal?.dataset.placeholderLb || 'seu_usuario_listenbrainz'
-          : compareModal?.dataset.placeholderLfm || 'seu_usuario_lastfm';
+        provider === "listenbrainz"
+          ? compareModal?.dataset.placeholderLb || "seu_usuario_listenbrainz"
+          : compareModal?.dataset.placeholderLfm || "seu_usuario_lastfm";
       visitorInput.placeholder = ph;
     }
   }
@@ -417,22 +441,27 @@ export function initLastFmStatsPage(): void {
   syncProviderUI(selectedProvider);
 
   providerBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const provider = (btn.dataset.provider as MusicProvider) || 'listenbrainz';
+    btn.addEventListener("click", () => {
+      const provider =
+        (btn.dataset.provider as MusicProvider) || "listenbrainz";
       syncProviderUI(provider);
-      setCompareStatus('');
+      setCompareStatus("");
     });
   });
 
   function renderAsciiBar(pct: number): string {
     const total = 20;
     const filled = Math.round((pct / 100) * total);
-    return `[${'█'.repeat(filled)}${'░'.repeat(total - filled)}] ${pct}%`;
+    return `[${"█".repeat(filled)}${"░".repeat(total - filled)}] ${pct}%`;
   }
 
   function renderMatchItems(): void {
     if (!lastComparison || !matchListEl) return;
-    const picked = pickRandomMatches(lastComparison.candidates, lastShownTexts, 5);
+    const picked = pickRandomMatches(
+      lastComparison.candidates,
+      lastShownTexts,
+      5,
+    );
     lastShownTexts = picked.map((m) => m.text);
 
     matchListEl.innerHTML = picked
@@ -441,15 +470,15 @@ export function initLastFmStatsPage(): void {
       <li class="lfm-match-item">
         <span class="lfm-match-prefix">&gt;</span>${escapeHtml(m.text)}
       </li>
-    `
+    `,
       )
-      .join('');
+      .join("");
   }
 
   function setCompareStatus(msg: string, isError = false): void {
     if (!compareStatus) return;
     compareStatus.textContent = msg;
-    compareStatus.classList.toggle('is-error', isError);
+    compareStatus.classList.toggle("is-error", isError);
     compareStatus.hidden = !msg;
   }
 
@@ -458,8 +487,8 @@ export function initLastFmStatsPage(): void {
     if (visitorInput && !visitorInput.value) {
       visitorInput.value = getLastVisitorUsername();
     }
-    compareModal.classList.add('active');
-    compareModal.setAttribute('aria-hidden', 'false');
+    compareModal.classList.add("active");
+    compareModal.setAttribute("aria-hidden", "false");
     visitorInput?.focus();
 
     // If user already compared in this session, re-roll matches automatically on reopen
@@ -470,24 +499,29 @@ export function initLastFmStatsPage(): void {
 
   function closeCompareModal(): void {
     if (!compareModal) return;
-    compareModal.classList.remove('active');
-    compareModal.setAttribute('aria-hidden', 'true');
+    compareModal.classList.remove("active");
+    compareModal.setAttribute("aria-hidden", "true");
   }
 
   async function runComparison(visitorName: string): Promise<void> {
     if (!compareModal || !compareResultEl) return;
 
-    const loadingText = compareModal.dataset.loading || 'fetching...';
-    const headlinePrefix = compareModal.dataset.headline || 'match:';
-    const errNotFound = compareModal.dataset.errNotFound || 'User not found.';
-    const errPrivate = compareModal.dataset.errPrivate || 'Private profile.';
-    const errGeneric = compareModal.dataset.errGeneric || 'Comparison failed.';
+    const loadingText = compareModal.dataset.loading || "fetching...";
+    const headlinePrefix = compareModal.dataset.headline || "match:";
+    const errNotFound = compareModal.dataset.errNotFound || "User not found.";
+    const errPrivate = compareModal.dataset.errPrivate || "Private profile.";
+    const errGeneric = compareModal.dataset.errGeneric || "Comparison failed.";
 
     compareResultEl.hidden = true;
     setCompareStatus(loadingText, false);
 
     const [hostPool, visitorRes] = await Promise.all([
-      resolveHostTastePool(staticBundle?.tastePool, lbUsername, username, apiKey),
+      resolveHostTastePool(
+        staticBundle?.tastePool,
+        lbUsername,
+        username,
+        apiKey,
+      ),
       resolveVisitorTastePool(visitorName, selectedProvider, apiKey),
     ]);
 
@@ -496,26 +530,26 @@ export function initLastFmStatsPage(): void {
       return;
     }
 
-    if (visitorRes.status === 'not_found') {
+    if (visitorRes.status === "not_found") {
       setCompareStatus(errNotFound, true);
       return;
     }
 
-    if (visitorRes.status === 'private' || !visitorRes.pool) {
+    if (visitorRes.status === "private" || !visitorRes.pool) {
       setCompareStatus(
-        visitorRes.status === 'error' ? errGeneric : errPrivate,
-        true
+        visitorRes.status === "error" ? errGeneric : errPrivate,
+        true,
       );
       return;
     }
 
-    setCompareStatus('');
+    setCompareStatus("");
     lastComparison = compareTastePools(
       hostPool,
       visitorRes.pool,
       visitorRes.username,
       visitorRes.fromCache,
-      lang
+      lang,
     );
     lastShownTexts = [];
 
@@ -530,29 +564,29 @@ export function initLastFmStatsPage(): void {
     compareResultEl.hidden = false;
   }
 
-  compareTrigger?.addEventListener('click', openCompareModal);
-  compareCloseX?.addEventListener('click', closeCompareModal);
-  compareCloseBtn?.addEventListener('click', closeCompareModal);
+  compareTrigger?.addEventListener("click", openCompareModal);
+  compareCloseX?.addEventListener("click", closeCompareModal);
+  compareCloseBtn?.addEventListener("click", closeCompareModal);
 
-  compareModal?.addEventListener('click', (e) => {
+  compareModal?.addEventListener("click", (e) => {
     if (e.target === compareModal) closeCompareModal();
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && compareModal?.classList.contains('active')) {
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && compareModal?.classList.contains("active")) {
       closeCompareModal();
     }
   });
 
-  compareForm?.addEventListener('submit', (e) => {
+  compareForm?.addEventListener("submit", (e) => {
     e.preventDefault();
-    const nick = visitorInput?.value.trim() || '';
+    const nick = visitorInput?.value.trim() || "";
     if (nick) {
       runComparison(nick);
     }
   });
 
-  rerollBtn?.addEventListener('click', () => {
+  rerollBtn?.addEventListener("click", () => {
     renderMatchItems();
   });
 

@@ -3,7 +3,8 @@
  * Reuses the unified build-time Last.fm cache (getBuildTimeStatsBundle)
  * instead of making duplicate API calls.
  */
-import { getBuildTimeStatsBundle } from './build-cache';
+import { getBuildTimeStatsBundle } from "./build-cache";
+import { LISTENBRAINZ_USERNAME } from "./listenbrainz";
 
 export interface ItemStat {
   name: string;
@@ -21,12 +22,16 @@ export interface WeeklyStats {
 export async function getWeeklyStats(
   username: string,
   apiKey: string,
-  listenbrainzUsername = ''
+  listenbrainzUsername = LISTENBRAINZ_USERNAME,
 ): Promise<WeeklyStats | null> {
-  const bundle = await getBuildTimeStatsBundle(username, apiKey, listenbrainzUsername);
+  const bundle = await getBuildTimeStatsBundle(
+    username,
+    apiKey,
+    listenbrainzUsername,
+  );
   if (!bundle) return null;
 
-  const week = bundle.periods['7day'];
+  const week = bundle.periods["7day"];
 
   return {
     albums: week.albums.slice(0, 3).map((a) => ({

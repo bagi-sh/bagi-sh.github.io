@@ -1,4 +1,7 @@
-import { fetchListenBrainzNowPlaying } from './listenbrainz';
+import {
+  fetchListenBrainzNowPlaying,
+  LISTENBRAINZ_USERNAME,
+} from "./listenbrainz";
 
 export interface LastFmImage {
   "#text": string;
@@ -30,7 +33,7 @@ export interface NowPlayingData {
 export async function getNowPlaying(
   username: string,
   apiKey: string,
-  listenbrainzUsername = ''
+  listenbrainzUsername = LISTENBRAINZ_USERNAME,
 ): Promise<NowPlayingData | null> {
   if (listenbrainzUsername) {
     const lbData = await fetchListenBrainzNowPlaying(listenbrainzUsername);
