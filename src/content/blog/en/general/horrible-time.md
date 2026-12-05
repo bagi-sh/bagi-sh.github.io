@@ -2,7 +2,7 @@
 title: "fuck last.fm"
 description: "a big part of my work is now gone"
 tldr: "lastfm just blocked the API for non premium users"
-pubDate: "2026-12-04"
+pubDate: "2026-12-04T01:21:00-03:00"
 category: "general"
 tags: ["this site", "lastfm"]
 context: "heated asf"

@@ -2,7 +2,7 @@
 title: "foda-se o last.fm"
 description: "boa parte do meu trampo simplesmente foi pro saco"
 tldr: "o last.fm acabou de bloquear a API pra quem não paga"
-pubDate: "2026-12-04"
+pubDate: "2026-12-04T01:21:00-03:00"
 category: "general"
 tags: ["this site", "lastfm"]
 context: "puto"
