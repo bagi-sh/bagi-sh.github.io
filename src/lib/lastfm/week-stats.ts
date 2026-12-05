@@ -20,9 +20,10 @@ export interface WeeklyStats {
 
 export async function getWeeklyStats(
   username: string,
-  apiKey: string
+  apiKey: string,
+  listenbrainzUsername = ''
 ): Promise<WeeklyStats | null> {
-  const bundle = await getBuildTimeStatsBundle(username, apiKey);
+  const bundle = await getBuildTimeStatsBundle(username, apiKey, listenbrainzUsername);
   if (!bundle) return null;
 
   const week = bundle.periods['7day'];

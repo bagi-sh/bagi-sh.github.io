@@ -14,11 +14,17 @@ import {
   type StatsPeriod,
 } from './core';
 import {
+  fetchListenBrainzPeriodStats,
+  fetchListenBrainzUserInfo,
+} from './listenbrainz';
+import {
   compareTastePools,
+  getLastVisitorProvider,
   getLastVisitorUsername,
   pickRandomMatches,
   resolveHostTastePool,
   resolveVisitorTastePool,
+  type MusicProvider,
   type TasteComparisonResult,
 } from './taste-compare';
 
@@ -112,6 +118,7 @@ export function initLastFmStatsPage(): void {
 
   const apiKey = root.dataset.apiKey || '';
   const username = root.dataset.username || '';
+  const lbUsername = root.dataset.lbUsername || '';
   const lang = (root.dataset.lang === 'en' ? 'en' : 'pt') as 'pt' | 'en';
   const reviewLabel = root.dataset.reviewLabel || 'review';
   const scrobblesLabel = root.dataset.scrobblesLabel || 'scrobbles';
@@ -263,17 +270,28 @@ export function initLastFmStatsPage(): void {
       return;
     }
 
-    // Fetch live from Last.fm
-    if (!apiKey || !username) return;
+    // Fetch live (ListenBrainz primary, Last.fm fallback)
+    if (!lbUsername && (!apiKey || !username)) return;
     setSyncStatus(syncLabelFetching, false);
 
-    const liveData = await fetchLastFmPeriodStats(
-      username,
-      apiKey,
-      period,
-      6,
-      resolveArtistImageRuntime
-    );
+    let liveData = lbUsername
+      ? await fetchListenBrainzPeriodStats(
+          lbUsername,
+          period,
+          6,
+          resolveArtistImageRuntime
+        )
+      : null;
+
+    if (!liveData && apiKey && username) {
+      liveData = await fetchLastFmPeriodStats(
+        username,
+        apiKey,
+        period,
+        6,
+        resolveArtistImageRuntime
+      );
+    }
 
     if (liveData) {
       const enriched: PeriodStats = {
@@ -321,9 +339,12 @@ export function initLastFmStatsPage(): void {
     // Render initial 7day immediately
     await selectPeriod('7day');
 
-    // 2. Check Last.fm user.getinfo to see if static JSON is stale
-    if (apiKey && username) {
-      const remoteProfile = await fetchLastFmUserInfo(username, apiKey);
+    // 2. Check remote listen count (ListenBrainz primary, Last.fm fallback)
+    if (lbUsername || (apiKey && username)) {
+      let remoteProfile = lbUsername ? await fetchListenBrainzUserInfo(lbUsername) : null;
+      if (!remoteProfile && apiKey && username) {
+        remoteProfile = await fetchLastFmUserInfo(username, apiKey);
+      }
       if (remoteProfile) {
         remoteTotalScrobbles = remoteProfile.totalScrobbles;
         if (scrobblesEl) {
@@ -369,9 +390,39 @@ export function initLastFmStatsPage(): void {
   const asciiBarEl = document.getElementById('lfm-ascii-bar');
   const matchListEl = document.getElementById('lfm-match-list');
   const rerollBtn = document.getElementById('lfm-compare-reroll');
+  const providerBtns = document.querySelectorAll<HTMLButtonElement>('.lfm-provider-btn');
+  const disclaimerEl = document.getElementById('lfm-lastfm-disclaimer');
 
+  let selectedProvider: MusicProvider = getLastVisitorProvider();
   let lastComparison: TasteComparisonResult | null = null;
   let lastShownTexts: string[] = [];
+
+  function syncProviderUI(provider: MusicProvider): void {
+    selectedProvider = provider;
+    providerBtns.forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.provider === provider);
+    });
+    if (disclaimerEl) {
+      disclaimerEl.hidden = provider !== 'lastfm';
+    }
+    if (visitorInput) {
+      const ph =
+        provider === 'listenbrainz'
+          ? compareModal?.dataset.placeholderLb || 'seu_usuario_listenbrainz'
+          : compareModal?.dataset.placeholderLfm || 'seu_usuario_lastfm';
+      visitorInput.placeholder = ph;
+    }
+  }
+
+  syncProviderUI(selectedProvider);
+
+  providerBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const provider = (btn.dataset.provider as MusicProvider) || 'listenbrainz';
+      syncProviderUI(provider);
+      setCompareStatus('');
+    });
+  });
 
   function renderAsciiBar(pct: number): string {
     const total = 20;
@@ -436,8 +487,8 @@ export function initLastFmStatsPage(): void {
     setCompareStatus(loadingText, false);
 
     const [hostPool, visitorRes] = await Promise.all([
-      resolveHostTastePool(staticBundle?.tastePool, username, apiKey),
-      resolveVisitorTastePool(visitorName, apiKey),
+      resolveHostTastePool(staticBundle?.tastePool, lbUsername, username, apiKey),
+      resolveVisitorTastePool(visitorName, selectedProvider, apiKey),
     ]);
 
     if (!hostPool) {

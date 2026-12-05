@@ -11,10 +11,17 @@ import {
   toCompactTastePool,
   type TastePool,
 } from './core';
+import {
+  fetchListenBrainzPeriodStats,
+  fetchListenBrainzUserStatus,
+} from './listenbrainz';
 
-const VISITOR_CACHE_PREFIX = 'bagi_lastfm_taste_visitor_';
-const HOST_FALLBACK_CACHE_KEY = 'bagi_lastfm_taste_host_v1';
+export type MusicProvider = 'listenbrainz' | 'lastfm';
+
+const VISITOR_CACHE_PREFIX = 'bagi_taste_';
+const HOST_FALLBACK_CACHE_KEY = 'bagi_taste_host_v2';
 const LAST_VISITOR_KEY = 'bagi_lastfm_last_visitor';
+const LAST_PROVIDER_KEY = 'bagi_taste_last_provider';
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 
 interface CachedTasteEntry {
@@ -53,6 +60,22 @@ function saveLastVisitorUsername(username: string): void {
   }
 }
 
+export function getLastVisitorProvider(): MusicProvider {
+  try {
+    return localStorage.getItem(LAST_PROVIDER_KEY) === 'lastfm' ? 'lastfm' : 'listenbrainz';
+  } catch {
+    return 'listenbrainz';
+  }
+}
+
+function saveLastVisitorProvider(provider: MusicProvider): void {
+  try {
+    localStorage.setItem(LAST_PROVIDER_KEY, provider);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 function readCachedPool(storageKey: string): CachedTasteEntry | null {
   try {
     const raw = localStorage.getItem(storageKey);
@@ -82,7 +105,8 @@ function writeCachedPool(storageKey: string, username: string, pool: TastePool):
 
 export async function resolveHostTastePool(
   buildPool: TastePool | undefined,
-  hostUsername: string,
+  lbUsername: string,
+  lastfmUsername: string,
   apiKey: string
 ): Promise<TastePool | null> {
   if (buildPool && buildPool.artists.length > 0) {
@@ -92,17 +116,23 @@ export async function resolveHostTastePool(
   const cached = readCachedPool(HOST_FALLBACK_CACHE_KEY);
   if (cached) return cached.pool;
 
-  if (!hostUsername || !apiKey) return null;
-  const stats = await fetchLastFmPeriodStats(hostUsername, apiKey, 'overall', 50);
+  let stats = null;
+  if (lbUsername) {
+    stats = await fetchListenBrainzPeriodStats(lbUsername, 'overall', 50);
+  }
+  if (!stats && lastfmUsername && apiKey) {
+    stats = await fetchLastFmPeriodStats(lastfmUsername, apiKey, 'overall', 50);
+  }
   if (!stats) return null;
 
   const pool = toCompactTastePool(stats);
-  writeCachedPool(HOST_FALLBACK_CACHE_KEY, hostUsername, pool);
+  writeCachedPool(HOST_FALLBACK_CACHE_KEY, lbUsername || lastfmUsername, pool);
   return pool;
 }
 
 export async function resolveVisitorTastePool(
   rawUsername: string,
+  provider: MusicProvider,
   apiKey: string
 ): Promise<{ status: VisitorFetchStatus; username: string; pool: TastePool | null; fromCache: boolean }> {
   const cleanUser = rawUsername.trim();
@@ -111,10 +141,27 @@ export async function resolveVisitorTastePool(
   }
 
   saveLastVisitorUsername(cleanUser);
-  const cacheKey = `${VISITOR_CACHE_PREFIX}${cleanUser.toLowerCase()}_v1`;
+  saveLastVisitorProvider(provider);
+  const cacheKey = `${VISITOR_CACHE_PREFIX}${provider}_${cleanUser.toLowerCase()}_v1`;
   const cached = readCachedPool(cacheKey);
   if (cached) {
     return { status: 'ok', username: cached.username, pool: cached.pool, fromCache: true };
+  }
+
+  if (provider === 'listenbrainz') {
+    const lbStatus = await fetchListenBrainzUserStatus(cleanUser);
+    if (lbStatus !== 'ok') {
+      return { status: lbStatus, username: cleanUser, pool: null, fromCache: false };
+    }
+
+    const stats = await fetchListenBrainzPeriodStats(cleanUser, 'overall', 50);
+    if (!stats) {
+      return { status: 'error', username: cleanUser, pool: null, fromCache: false };
+    }
+
+    const pool = toCompactTastePool(stats);
+    writeCachedPool(cacheKey, cleanUser, pool);
+    return { status: 'ok', username: cleanUser, pool, fromCache: false };
   }
 
   const userStatus = await fetchLastFmUserStatus(cleanUser, apiKey);

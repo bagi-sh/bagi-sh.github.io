@@ -1,3 +1,5 @@
+import { fetchListenBrainzNowPlaying } from './listenbrainz';
+
 export interface LastFmImage {
   "#text": string;
   size: string;
@@ -28,7 +30,13 @@ export interface NowPlayingData {
 export async function getNowPlaying(
   username: string,
   apiKey: string,
+  listenbrainzUsername = ''
 ): Promise<NowPlayingData | null> {
+  if (listenbrainzUsername) {
+    const lbData = await fetchListenBrainzNowPlaying(listenbrainzUsername);
+    if (lbData) return lbData;
+  }
+
   if (!username || !apiKey) return null;
 
   const endpoint = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${username}&api_key=${apiKey}&format=json&limit=1`;

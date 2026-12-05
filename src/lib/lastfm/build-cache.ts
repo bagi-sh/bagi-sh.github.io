@@ -12,6 +12,10 @@ import {
   type LastFmStatsBundle,
   type PeriodStats,
 } from './core';
+import {
+  fetchListenBrainzPeriodStats,
+  fetchListenBrainzUserInfo,
+} from './listenbrainz';
 import { getBlogPosts } from '../blog';
 
 const CACHE_FILE = path.resolve(process.cwd(), '.cache/lastfm/stats.json');
@@ -115,7 +119,8 @@ function writeDiskCache(bundle: LastFmStatsBundle): void {
  */
 export async function getBuildTimeStatsBundle(
   username: string,
-  apiKey: string
+  apiKey: string,
+  listenbrainzUsername = ''
 ): Promise<LastFmStatsBundle | null> {
   if (memoryBundle) return memoryBundle;
   if (inFlightPromise) return inFlightPromise;
@@ -130,7 +135,10 @@ export async function getBuildTimeStatsBundle(
       return disk.bundle;
     }
 
-    if (!username || !apiKey) {
+    const hasLb = Boolean(listenbrainzUsername);
+    const hasLfm = Boolean(username && apiKey);
+
+    if (!hasLb && !hasLfm) {
       if (disk) {
         memoryBundle = disk.bundle;
         return disk.bundle;
@@ -138,13 +146,32 @@ export async function getBuildTimeStatsBundle(
       return null;
     }
 
-    const [profile, stats7d, stats1m, statsOverall50, reviewMap] = await Promise.all([
-      fetchLastFmUserInfo(username, apiKey),
-      fetchLastFmPeriodStats(username, apiKey, '7day', 6, resolveArtistImageBuildTime),
-      fetchLastFmPeriodStats(username, apiKey, '1month', 6, resolveArtistImageBuildTime),
-      fetchLastFmPeriodStats(username, apiKey, 'overall', 50),
-      buildAlbumReviewMap(),
-    ]);
+    const reviewMap = await buildAlbumReviewMap();
+
+    let profile = null;
+    let stats7d = null;
+    let stats1m = null;
+    let statsOverall50 = null;
+
+    // 1. Primary: ListenBrainz
+    if (hasLb) {
+      [profile, stats7d, stats1m, statsOverall50] = await Promise.all([
+        fetchListenBrainzUserInfo(listenbrainzUsername),
+        fetchListenBrainzPeriodStats(listenbrainzUsername, '7day', 6, resolveArtistImageBuildTime),
+        fetchListenBrainzPeriodStats(listenbrainzUsername, '1month', 6, resolveArtistImageBuildTime),
+        fetchListenBrainzPeriodStats(listenbrainzUsername, 'overall', 50),
+      ]);
+    }
+
+    // 2. Fallback: Last.fm
+    if ((!profile || !stats7d || !stats1m) && hasLfm) {
+      [profile, stats7d, stats1m, statsOverall50] = await Promise.all([
+        fetchLastFmUserInfo(username, apiKey),
+        fetchLastFmPeriodStats(username, apiKey, '7day', 6, resolveArtistImageBuildTime),
+        fetchLastFmPeriodStats(username, apiKey, '1month', 6, resolveArtistImageBuildTime),
+        fetchLastFmPeriodStats(username, apiKey, 'overall', 50),
+      ]);
+    }
 
     if (!profile || !stats7d || !stats1m) {
       // Offline / API failure fallback to stale disk cache if present

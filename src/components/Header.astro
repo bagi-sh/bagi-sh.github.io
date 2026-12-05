@@ -19,6 +19,7 @@ const { lang, switchedPath: customSwitchedPath, langUnavailable = false } = Astr
 const targetLabel = lang === 'pt' ? 'EN' : 'PT';
 const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY;
 const usernameFm = import.meta.env.PUBLIC_LASTFM_USERNAME;
+const lbUsername = import.meta.env.PUBLIC_LISTENBRAINZ_USERNAME || '';
 
 // Resolved navigation items with active detection
 const navLinks = getResolvedHeaderNav(Astro.url.pathname, lang);
@@ -56,6 +57,7 @@ const switchedPath = customSwitchedPath || getSwitchLanguageTarget(Astro.url.pat
           class="lastfm-container"
           data-api-key={apiKey}
           data-username={usernameFm}
+          data-lb-username={lbUsername}
         >
          <span class="music-icon">♫</span>
          <span id="lastfm-track" class="track-info">listening to nothing...</span>
@@ -95,8 +97,9 @@ const switchedPath = customSwitchedPath || getSwitchLanguageTarget(Astro.url.pat
 
     const apiKey = container.dataset.apiKey || '';
     const username = container.dataset.username || '';
+    const lbUsername = container.dataset.lbUsername || '';
 
-    const data = await getNowPlaying(username, apiKey);
+    const data = await getNowPlaying(username, apiKey, lbUsername);
 
     if (!data) {
       trackElement.textContent = 'offline';

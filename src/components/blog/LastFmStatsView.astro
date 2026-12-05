@@ -24,6 +24,7 @@ const categories = await getCategories(lang);
 
 const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY || '';
 const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
+const lbUsername = import.meta.env.PUBLIC_LISTENBRAINZ_USERNAME || '';
 ---
 
 <LayoutGlobal title={t('lastfm.metaTitle')} lang={lang}>
@@ -32,6 +33,7 @@ const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
     id="lastfm-stats-root"
     data-api-key={apiKey}
     data-username={username}
+    data-lb-username={lbUsername}
     data-lang={lang}
     data-review-label={t('lastfm.reviewLink')}
     data-scrobbles-label={t('lastfm.scrobbles')}
@@ -132,6 +134,8 @@ const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
     data-err-not-found={t('lastfm.compareErrNotFound')}
     data-err-private={t('lastfm.compareErrPrivate')}
     data-err-generic={t('lastfm.compareErrGeneric')}
+    data-placeholder-lb={t('lastfm.comparePlaceholderLb')}
+    data-placeholder-lfm={t('lastfm.comparePlaceholderLfm')}
   >
     <div class="lfm-compare-box">
       <div class="lfm-compare-header">
@@ -143,8 +147,24 @@ const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
 
       <p class="lfm-compare-hint">{t('lastfm.compareHint')}</p>
 
+      <div class="lfm-provider-switch" role="group" aria-label="Music provider">
+        <button type="button" class="lfm-provider-btn is-active" data-provider="listenbrainz">
+          ListenBrainz
+        </button>
+        <button type="button" class="lfm-provider-btn" data-provider="lastfm">
+          Last.fm
+        </button>
+      </div>
+
+      <p class="lfm-compare-disclaimer" id="lfm-lastfm-disclaimer" hidden>
+        <span>[!] {t('lastfm.compareDisclaimer')} — </span>
+        <a href={`/${lang}/blog/general/horrible-time/`} class="lfm-disclaimer-link">
+          {t('lastfm.compareDisclaimerLink')}
+        </a>
+      </p>
+
       <form class="lfm-compare-form" id="lfm-compare-form">
-        <label for="lfm-visitor-input" class="lfm-compare-prompt">user@lastfm:~$</label>
+        <label for="lfm-visitor-input" class="lfm-compare-prompt">user@music:~$</label>
         <input
           type="text"
           id="lfm-visitor-input"

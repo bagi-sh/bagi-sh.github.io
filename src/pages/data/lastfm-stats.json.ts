@@ -27,8 +27,9 @@ export const GET: APIRoute = async () => {
 
   const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY || '';
   const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
+  const lbUsername = import.meta.env.PUBLIC_LISTENBRAINZ_USERNAME || '';
 
-  const bundle = await getBuildTimeStatsBundle(username, apiKey);
+  const bundle = await getBuildTimeStatsBundle(username, apiKey, lbUsername);
 
   if (!bundle) {
     return new Response(

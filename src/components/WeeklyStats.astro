@@ -9,10 +9,11 @@ const t = useTranslations(lang);
 
 const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY || '';
 const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
+const lbUsername = import.meta.env.PUBLIC_LISTENBRAINZ_USERNAME || '';
 
 // Executado exclusivamente em tempo de BUILD no servidor/runner
 const stats = siteConfig.features.lastfmEnabled
-  ? await getWeeklyStats(username, apiKey)
+  ? await getWeeklyStats(username, apiKey, lbUsername)
   : null;
 ---
 
