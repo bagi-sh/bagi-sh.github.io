@@ -56,6 +56,13 @@ const blog = defineCollection({
         })
       )
       .default([]),
+
+    // IndieWeb post kinds & syndication
+    kind: z.enum(['article', 'note', 'reply', 'bookmark', 'like']).default('article'),
+    inReplyTo: z.string().url().optional(),
+    bookmarkOf: z.string().url().optional(),
+    likeOf: z.string().url().optional(),
+    syndication: z.array(z.string().url()).optional(),
   }),
 });
 
