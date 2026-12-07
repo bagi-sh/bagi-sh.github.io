@@ -38,7 +38,7 @@ export const siteConfig: SiteConfig = {
   email: "bagi.aq@proton.me",
   features: {
     // Flip to `true` once Last.fm Pro API access is active to unfreeze all Last.fm widgets/pages
-    lastfmEnabled: true,
+    lastfmEnabled: false,
   },
   music: {
     listenbrainzUsername: "bagi-sh",
