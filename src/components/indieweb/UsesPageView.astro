@@ -1,8 +1,9 @@
 ---
 /**
  * UsesPageView Component
- * IndieWeb /uses scaffold with empty structured sections for manual completion.
+ * Renders editable markdown from src/content/pages/{lang}/uses.md.
  */
+import { getEntry } from 'astro:content';
 import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import CategoriesSidebar from '../blog/CategoriesSidebar.astro';
 import { getCategories } from '../../lib/blog';
@@ -13,13 +14,18 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const categories = await getCategories(lang);
+const [categories, pageEntry] = await Promise.all([
+  getCategories(lang),
+  getEntry('pages', `${lang}/uses`),
+]);
+
+const rendered = pageEntry ? await pageEntry.render() : null;
 const otherLang: Lang = lang === 'pt' ? 'en' : 'pt';
 ---
 
 <LayoutGlobal
   title="uses | Bagi-sh"
-  description={lang === 'pt' ? 'Ferramentas, ambiente e hardware.' : 'Tools, environment, and hardware.'}
+  description={pageEntry?.data.description || (lang === 'pt' ? 'Ferramentas, ambiente e hardware.' : 'Tools, environment, and hardware.')}
   lang={lang}
   switchedPath={`/${otherLang}/blog/uses/`}
 >
@@ -34,29 +40,11 @@ const otherLang: Lang = lang === 'pt' ? 'en' : 'pt';
         <h1 class="post-full-title">$ cat ~/uses.md</h1>
 
         <div class="post-content reading-measure">
-          <section>
-            <h2>OS / WM</h2>
-            <!-- TODO: preencher sistema operacional e window manager -->
-            <p class="empty-msg">[TODO]</p>
-          </section>
-
-          <section>
-            <h2>Terminal / Shell</h2>
-            <!-- TODO: preencher terminal e shell -->
-            <p class="empty-msg">[TODO]</p>
-          </section>
-
-          <section>
-            <h2>Editor</h2>
-            <!-- TODO: preencher editor e plugins -->
-            <p class="empty-msg">[TODO]</p>
-          </section>
-
-          <section>
-            <h2>Hardware / Audio</h2>
-            <!-- TODO: preencher hardware e setup de audio -->
-            <p class="empty-msg">[TODO]</p>
-          </section>
+          {rendered ? (
+            <rendered.Content />
+          ) : (
+            <p class="empty-msg">[src/content/pages/{lang}/uses.md not found]</p>
+          )}
         </div>
       </article>
     </main>

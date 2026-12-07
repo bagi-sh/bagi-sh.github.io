@@ -1,27 +1,31 @@
 ---
 /**
  * ColophonPageView Component
- * Objective technical specification of bagi-sh.github.io derived from package.json and style-vars.css.
+ * Renders editable markdown from src/content/pages/{lang}/colophon.md.
  */
+import { getEntry } from 'astro:content';
 import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import CategoriesSidebar from '../blog/CategoriesSidebar.astro';
 import { getCategories } from '../../lib/blog';
 import type { Lang } from '../../i18n/ui';
-import pkg from '../../../package.json';
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const categories = await getCategories(lang);
+const [categories, pageEntry] = await Promise.all([
+  getCategories(lang),
+  getEntry('pages', `${lang}/colophon`),
+]);
+
+const rendered = pageEntry ? await pageEntry.render() : null;
 const otherLang: Lang = lang === 'pt' ? 'en' : 'pt';
-const isPt = lang === 'pt';
 ---
 
 <LayoutGlobal
   title="colophon | Bagi-sh"
-  description={isPt ? 'Arquitetura técnica deste site.' : 'Technical architecture of this site.'}
+  description={pageEntry?.data.description || (lang === 'pt' ? 'Arquitetura técnica deste site.' : 'Technical architecture of this site.')}
   lang={lang}
   switchedPath={`/${otherLang}/blog/colophon/`}
 >
@@ -36,40 +40,11 @@ const isPt = lang === 'pt';
         <h1 class="post-full-title">$ cat ~/colophon.md</h1>
 
         <div class="post-content reading-measure">
-          <h2>{isPt ? '// stack & build' : '// stack & build'}</h2>
-          <ul class="indieweb-kv-list">
-            <li><span class="indieweb-kv-key">generator:</span> Astro {pkg.dependencies.astro} (static SSG)</li>
-            <li><span class="indieweb-kv-key">markdown:</span> marked {pkg.dependencies.marked}</li>
-            <li><span class="indieweb-kv-key">hosting:</span> GitHub Pages</li>
-            <li>
-              <span class="indieweb-kv-key">tracking:</span>{' '}
-              {isPt ? 'zero cookies, zero trackers, zero analytics de terceiros' : 'zero cookies, zero trackers, zero third-party analytics'}
-            </li>
-          </ul>
-
-          <h2>{isPt ? '// sistema visual' : '// design system'}</h2>
-          <ul class="indieweb-kv-list">
-            <li><span class="indieweb-kv-key">typography:</span> "JetBrains Mono", "Fira Code", "Courier New", monospace</li>
-            <li><span class="indieweb-kv-key">geometry:</span> border-radius: 0 !important; 1px solid/dashed</li>
-            <li><span class="indieweb-kv-key">tokens:</span> #05060a, #0a0d14, #111622, #1b2234, #2d3954, #c8d0e0, #6e7a94, #4d9eff</li>
-          </ul>
-
-          <h2>{isPt ? '// sindicação & descoberta' : '// syndication & discovery'}</h2>
-          <ul class="indieweb-kv-list">
-            <li>
-              <span class="indieweb-kv-key">rss:</span>{' '}
-              <a href="/rss.xml" data-no-guard="true">/rss.xml</a>
-            </li>
-            <li>
-              <span class="indieweb-kv-key">json feed 1.1:</span>{' '}
-              <a href="/feed.json" data-no-guard="true">/feed.json</a>
-            </li>
-            <li>
-              <span class="indieweb-kv-key">opml 2.0:</span>{' '}
-              <a href="/blogroll.opml" data-no-guard="true">/blogroll.opml</a>
-            </li>
-            <li><span class="indieweb-kv-key">microformats2:</span> h-card, h-feed, h-entry</li>
-          </ul>
+          {rendered ? (
+            <rendered.Content />
+          ) : (
+            <p class="empty-msg">[src/content/pages/{lang}/colophon.md not found]</p>
+          )}
         </div>
       </article>
     </main>

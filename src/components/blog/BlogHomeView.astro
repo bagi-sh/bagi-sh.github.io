@@ -8,10 +8,12 @@
  *   - Bottom Box: Recent Posts List (max 10) with titles & metadata
  * - Right Sticky Sidebar: Categories Navigation
  */
+import { getEntry } from 'astro:content';
 import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import CategoriesSidebar from './CategoriesSidebar.astro';
 import { getLocale, useTranslations, type Lang } from '../../i18n/ui';
 import { siteConfig } from '../../config/site';
+import { indieweb } from '../../config/indieweb';
 import {
   getBlogBio,
   getCategories,
@@ -28,8 +30,9 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const locale = getLocale(lang);
 
-const [bioEntry, categories, highlights, recentPosts, stats] = await Promise.all([
+const [bioEntry, elsewhereEntry, categories, highlights, recentPosts, stats] = await Promise.all([
   getBlogBio(lang),
+  getEntry('pages', `${lang}/elsewhere`),
   getCategories(lang),
   getFeaturedHighlights(lang, 4),
   getBlogPosts(lang, { limit: 10 }),
@@ -37,21 +40,26 @@ const [bioEntry, categories, highlights, recentPosts, stats] = await Promise.all
 ]);
 
 const bioRendered = bioEntry ? await bioEntry.render() : null;
+const elsewhereRendered = elsewhereEntry ? await elsewhereEntry.render() : null;
 ---
 
 <LayoutGlobal title={t('blog.metaTitle')} lang={lang}>
   <div class="blog-shell">
     <div class="blog-main">
-      {/* Top Box: Photo + Bio + Post Stats Widgets */}
-      <section class="tui-panel blog-bio-panel">
+      {/* Top Box: Photo + Bio + Post Stats Widgets + Find Me Elsewhere */}
+      <section class="tui-panel blog-bio-panel h-card">
         <div class="bio-top-row">
           <div class="bio-avatar-wrap">
-            <img src={siteConfig.avatar} alt={siteConfig.username} class="bio-avatar" />
+            <img src={siteConfig.avatar} alt={siteConfig.username} class="bio-avatar u-photo" />
           </div>
           <div class="bio-content-wrap">
-            {bioEntry?.data.heading && <h1 class="bio-heading">{bioEntry.data.heading}</h1>}
+            {bioEntry?.data.heading && (
+              <h1 class="bio-heading">
+                <a href={indieweb.siteUrl} class="p-name u-url" rel="me">{bioEntry.data.heading}</a>
+              </h1>
+            )}
             {bioRendered && (
-              <div class="reading-measure">
+              <div class="reading-measure p-note">
                 <bioRendered.Content />
               </div>
             )}
@@ -69,12 +77,29 @@ const bioRendered = bioEntry ? await bioEntry.render() : null;
             <span class="stat-label">{t('blog.latestPost')}:</span>{' '}
             {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : t('blog.none')}
           </span>
+          <span class="stat-chip">
+            <span class="stat-label">{lang === 'pt' ? 'pronomes' : 'pronouns'}:</span>{' '}
+            <span class="p-pronouns">any</span>
+          </span>
+          <span class="stat-chip">
+            <span class="stat-label">{lang === 'pt' ? 'gênero' : 'gender'}:</span>{' '}
+            <span class="p-gender-identity">agender</span>
+          </span>
           {bioEntry?.data.status && (
             <span class="stat-chip stat-status">
               {bioEntry.data.status}
             </span>
           )}
         </div>
+
+        {elsewhereRendered && (
+          <div class="blog-elsewhere">
+            <h2 class="elsewhere-heading">// find me elsewhere</h2>
+            <div class="elsewhere-links">
+              <elsewhereRendered.Content />
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Optional Highlights Block (e.g. Favorite Albums) */}

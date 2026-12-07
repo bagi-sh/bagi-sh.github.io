@@ -1,12 +1,10 @@
 ---
 /**
  * Footer Component
- * Minimal static footer with IndieWeb h-card identity, RelMeAuth links,
- * conditional Webring navigation, and 88x31 badges.
+ * Minimal static footer with conditional Webring navigation and 88x31 badges.
  */
 import { useTranslations, type Lang } from '../i18n/ui';
 import { siteConfig } from '../config/site';
-import { indieweb } from '../config/indieweb';
 import WebringNav from './WebringNav.astro';
 import FooterBadges from './FooterBadges.astro';
 
@@ -16,28 +14,10 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const externalRelMe = indieweb.relMeLinks.filter((href) => !href.startsWith('mailto:'));
 ---
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <div class="h-card footer-hcard">
-      <a class="p-name u-url" href={indieweb.siteUrl} rel="me">{indieweb.author.name}</a>
-      <span class="footer-sep">&middot;</span>
-      <a class="u-email" href={`mailto:${indieweb.author.email}`} rel="me">{indieweb.author.email}</a>
-      <span class="footer-sep">&middot;</span>
-      <span class="p-pronouns">{indieweb.author.pronouns}</span>
-      {externalRelMe.map((url) => {
-        const label = url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
-        return (
-          <>
-            <span class="footer-sep">&middot;</span>
-            <a href={url} rel="me noopener noreferrer" target="_blank">{label}</a>
-          </>
-        );
-      })}
-    </div>
-
     <WebringNav />
     <FooterBadges />
 
