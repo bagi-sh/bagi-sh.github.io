@@ -96,4 +96,16 @@ const bio = defineCollection({
   }),
 });
 
-export const collections = { blog, categories, bio };
+/**
+ * Editable Markdown Pages Collection (now, uses, colophon, elsewhere)
+ */
+const pages = defineCollection({
+  type: 'content',
+  schema: z.object({
+    title: z.string().optional(),
+    description: z.string().optional(),
+    updatedDate: z.coerce.date().optional(),
+  }),
+});
+
+export const collections = { blog, categories, bio, pages };
