@@ -1,0 +1,66 @@
+---
+/**
+ * UsesPageView Component
+ * IndieWeb /uses scaffold with empty structured sections for manual completion.
+ */
+import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
+import CategoriesSidebar from '../blog/CategoriesSidebar.astro';
+import { getCategories } from '../../lib/blog';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const categories = await getCategories(lang);
+const otherLang: Lang = lang === 'pt' ? 'en' : 'pt';
+---
+
+<LayoutGlobal
+  title="uses | Bagi-sh"
+  description={lang === 'pt' ? 'Ferramentas, ambiente e hardware.' : 'Tools, environment, and hardware.'}
+  lang={lang}
+  switchedPath={`/${otherLang}/blog/uses/`}
+>
+  <div class="blog-shell">
+    <main class="blog-main">
+      <article class="tui-panel">
+        <nav class="breadcrumb-nav">
+          <a href={`/${lang}/blog/`}>blog</a>
+          <span> / uses</span>
+        </nav>
+
+        <h1 class="post-full-title">$ cat ~/uses.md</h1>
+
+        <div class="post-content reading-measure">
+          <section>
+            <h2>OS / WM</h2>
+            <!-- TODO: preencher sistema operacional e window manager -->
+            <p class="empty-msg">[TODO]</p>
+          </section>
+
+          <section>
+            <h2>Terminal / Shell</h2>
+            <!-- TODO: preencher terminal e shell -->
+            <p class="empty-msg">[TODO]</p>
+          </section>
+
+          <section>
+            <h2>Editor</h2>
+            <!-- TODO: preencher editor e plugins -->
+            <p class="empty-msg">[TODO]</p>
+          </section>
+
+          <section>
+            <h2>Hardware / Audio</h2>
+            <!-- TODO: preencher hardware e setup de audio -->
+            <p class="empty-msg">[TODO]</p>
+          </section>
+        </div>
+      </article>
+    </main>
+
+    <CategoriesSidebar lang={lang} categories={categories} />
+  </div>
+</LayoutGlobal>

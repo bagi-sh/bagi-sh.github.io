@@ -114,14 +114,14 @@ const bioRendered = bioEntry ? await bioEntry.render() : null;
         {recentPosts.length === 0 ? (
           <p class="empty-msg">{t('blog.emptyPosts')}</p>
         ) : (
-          <ul class="posts-list">
+          <ul class="posts-list h-feed">
             {recentPosts.map((post) => (
-              <li class="post-list-row">
+              <li class="post-list-row h-entry">
                 <div class="post-row-top">
-                  <time datetime={post.entry.data.pubDate.toISOString()} class="post-date">
+                  <time datetime={post.entry.data.pubDate.toISOString()} class="post-date dt-published">
                     {post.entry.data.pubDate.toLocaleDateString(locale)}
                   </time>
-                  <a href={`/${lang}/blog/${post.entry.data.category}/`} class="post-cat-badge">
+                  <a href={`/${lang}/blog/${post.entry.data.category}/`} class="post-cat-badge p-category">
                     /{post.entry.data.category}
                   </a>
                   <span class="post-read-time">{post.readingTime}</span>
@@ -130,17 +130,17 @@ const bioRendered = bioEntry ? await bioEntry.render() : null;
                   )}
                 </div>
                 <h3 class="post-row-title">
-                  <a href={post.url}>{post.entry.data.title}</a>
+                  <a href={post.url} class="p-name u-url">{post.entry.data.title}</a>
                 </h3>
                 {(post.entry.data.tldr || post.entry.data.description) && (
-                  <p class="post-row-desc">
+                  <p class="post-row-desc p-summary">
                     {post.entry.data.tldr || post.entry.data.description}
                   </p>
                 )}
                 {post.entry.data.tags.length > 0 && (
                   <div class="post-row-tags">
                     {post.entry.data.tags.map((tag) => (
-                      <span class="tag-chip">#{tag}</span>
+                      <span class="tag-chip p-category">#{tag}</span>
                     ))}
                   </div>
                 )}

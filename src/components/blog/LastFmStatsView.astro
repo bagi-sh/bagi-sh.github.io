@@ -13,6 +13,7 @@ import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import CategoriesSidebar from './CategoriesSidebar.astro';
 import { useTranslations, type Lang } from '../../i18n/ui';
 import { getCategories } from '../../lib/blog';
+import { siteConfig } from '../../config/site';
 
 interface Props {
   lang: Lang;
@@ -23,8 +24,8 @@ const t = useTranslations(lang);
 const categories = await getCategories(lang);
 
 const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY || '';
-const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
-const lbUsername = import.meta.env.PUBLIC_LISTENBRAINZ_USERNAME || '';
+const username = import.meta.env.PUBLIC_LASTFM_USERNAME || siteConfig.music.lastfmUsername;
+const lbUsername = import.meta.env.PUBLIC_LISTENBRAINZ_USERNAME || siteConfig.music.listenbrainzUsername;
 ---
 
 <LayoutGlobal title={t('lastfm.metaTitle')} lang={lang}>

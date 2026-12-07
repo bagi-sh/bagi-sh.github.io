@@ -326,6 +326,79 @@ header,
   color: var(--fg-muted);
 }
 
+.footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.footer-hcard {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+.footer-hcard a {
+  color: var(--fg-secondary);
+}
+
+.footer-hcard a:hover {
+  color: var(--accent-term);
+}
+
+.footer-sep {
+  color: var(--border-focus);
+}
+
+.webring-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.webring-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--bg-surface);
+  border: var(--border-width) solid var(--border-default);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+.webring-name {
+  color: var(--accent-term);
+}
+
+.footer-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.badge-88x31 {
+  display: block;
+  width: 88px;
+  height: 31px;
+  border: var(--border-width) solid var(--border-subtle);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.footer-copy {
+  font-size: var(--text-xs);
+}
+
 @media (max-width: 768px) {
   .hero-section,
   .hub-nav-section,

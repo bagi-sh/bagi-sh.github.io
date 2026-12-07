@@ -8,8 +8,8 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
 const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY || '';
-const username = import.meta.env.PUBLIC_LASTFM_USERNAME || '';
-const lbUsername = import.meta.env.PUBLIC_LISTENBRAINZ_USERNAME || '';
+const username = import.meta.env.PUBLIC_LASTFM_USERNAME || siteConfig.music.lastfmUsername;
+const lbUsername = import.meta.env.PUBLIC_LISTENBRAINZ_USERNAME || siteConfig.music.listenbrainzUsername;
 
 // Executado exclusivamente em tempo de BUILD no servidor/runner
 const stats = siteConfig.features.lastfmEnabled

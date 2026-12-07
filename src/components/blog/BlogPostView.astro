@@ -10,6 +10,7 @@
 import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import CategoriesSidebar from './CategoriesSidebar.astro';
 import { getLocale, useTranslations, type Lang } from '../../i18n/ui';
+import { indieweb } from '../../config/indieweb';
 import {
   getAdjacentPosts,
   getCategories,
@@ -35,33 +36,77 @@ const [{ Content }, adjacent, allCategories] = await Promise.all([
 ]);
 
 const readingTime = data.readingTime || calculateReadingTime(post.body, lang);
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? new URL(indieweb.siteUrl)).href;
 ---
 
-<LayoutGlobal title={`${data.title} | Bagi-sh`} description={data.description} lang={lang}>
+<LayoutGlobal
+  title={`${data.title} | Bagi-sh`}
+  description={data.description}
+  lang={lang}
+  image={data.coverImage}
+  ogType="article"
+  publishedTime={data.pubDate}
+  modifiedTime={data.updatedDate}
+  tags={data.tags}
+>
   <div class="blog-shell">
-    <article class="blog-main tui-panel blog-article-panel">
+    <article class="blog-main tui-panel blog-article-panel h-entry">
       {/* Top Box: Title + Metadata */}
       <header class="post-header-box">
         <nav class="breadcrumb-nav">
           <a href={`/${lang}/blog/`}>blog</a>
           <span> / </span>
-          <a href={`/${lang}/blog/${data.category}/`}>{data.category}</a>
+          <a href={`/${lang}/blog/${data.category}/`} class="p-category">{data.category}</a>
         </nav>
 
-        <h1 class="post-full-title">{data.title}</h1>
-        {data.description && <p class="post-full-subtitle">{data.description}</p>}
+        {(data.inReplyTo || data.bookmarkOf || data.likeOf) && (
+          <div class="indieweb-context-box">
+            {data.inReplyTo && (
+              <p>
+                <span>// in-reply-to: </span>
+                <a href={data.inReplyTo} class="u-in-reply-to" target="_blank" rel="noopener noreferrer">
+                  {data.inReplyTo}
+                </a>
+              </p>
+            )}
+            {data.bookmarkOf && (
+              <p>
+                <span>// bookmark-of: </span>
+                <a href={data.bookmarkOf} class="u-bookmark-of" target="_blank" rel="noopener noreferrer">
+                  {data.bookmarkOf}
+                </a>
+              </p>
+            )}
+            {data.likeOf && (
+              <p>
+                <span>// like-of: </span>
+                <a href={data.likeOf} class="u-like-of" target="_blank" rel="noopener noreferrer">
+                  {data.likeOf}
+                </a>
+              </p>
+            )}
+          </div>
+        )}
+
+        <h1 class="post-full-title p-name">{data.title}</h1>
+        {data.description && <p class="post-full-subtitle p-summary">{data.description}</p>}
+
+        <a class="u-url" href={canonicalUrl} hidden>{canonicalUrl}</a>
+        <span class="p-author h-card" hidden>
+          <a class="p-name u-url" href={indieweb.siteUrl}>{indieweb.author.name}</a>
+        </span>
 
         <div class="post-meta-grid">
           <span class="meta-cell">
             <span class="meta-key">{t('blog.published')}:</span>{' '}
-            <time datetime={data.pubDate.toISOString()}>
+            <time class="dt-published" datetime={data.pubDate.toISOString()}>
               {data.pubDate.toLocaleDateString(locale)}
             </time>
           </span>
           {data.updatedDate && (
             <span class="meta-cell">
               <span class="meta-key">{t('blog.updated')}:</span>{' '}
-              <time datetime={data.updatedDate.toISOString()}>
+              <time class="dt-updated" datetime={data.updatedDate.toISOString()}>
                 {data.updatedDate.toLocaleDateString(locale)}
               </time>
             </span>
@@ -104,7 +149,7 @@ const readingTime = data.readingTime || calculateReadingTime(post.body, lang);
         {data.tags.length > 0 && (
           <div class="post-row-tags">
             {data.tags.map((tag) => (
-              <span class="tag-chip">#{tag}</span>
+              <span class="tag-chip p-category">#{tag}</span>
             ))}
           </div>
         )}
@@ -118,9 +163,24 @@ const readingTime = data.readingTime || calculateReadingTime(post.body, lang);
           </figure>
         )}
 
-        <div class="post-content reading-measure">
+        <div class="post-content reading-measure e-content">
           <Content />
         </div>
+
+        {data.syndication && data.syndication.length > 0 && (
+          <section class="post-syndication">
+            <h3>// syndication</h3>
+            <ul>
+              {data.syndication.map((url) => (
+                <li>
+                  <a href={url} class="u-syndication" rel="syndication noopener noreferrer" target="_blank">
+                    {url} &#8599;
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {data.externalLinks.length > 0 && (
           <section class="post-external-links">

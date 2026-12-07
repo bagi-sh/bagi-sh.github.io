@@ -1,0 +1,53 @@
+---
+/**
+ * NowPageView Component
+ * IndieWeb /now scaffold with terminal header and TODO placeholder for manual updates.
+ */
+import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
+import CategoriesSidebar from '../blog/CategoriesSidebar.astro';
+import { getCategories } from '../../lib/blog';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const categories = await getCategories(lang);
+const otherLang: Lang = lang === 'pt' ? 'en' : 'pt';
+---
+
+<LayoutGlobal
+  title="now | Bagi-sh"
+  description={lang === 'pt' ? 'O que estou fazendo agora.' : 'What I am doing now.'}
+  lang={lang}
+  switchedPath={`/${otherLang}/blog/now/`}
+>
+  <div class="blog-shell">
+    <main class="blog-main">
+      <article class="tui-panel h-entry">
+        <nav class="breadcrumb-nav">
+          <a href={`/${lang}/blog/`}>blog</a>
+          <span> / now</span>
+        </nav>
+
+        <h1 class="post-full-title p-name">$ cat ~/now.md</h1>
+        <p class="post-full-subtitle">
+          <time class="dt-updated" datetime="2026-01-01T00:00:00Z">
+            <!-- TODO: atualizar data -->
+            --
+          </time>
+        </p>
+
+        <div class="post-content reading-measure e-content">
+          <!-- TODO: adicionar status atual -->
+          <p class="empty-msg">
+            {lang === 'pt' ? '[aguardando preenchimento manual]' : '[awaiting manual entry]'}
+          </p>
+        </div>
+      </article>
+    </main>
+
+    <CategoriesSidebar lang={lang} categories={categories} />
+  </div>
+</LayoutGlobal>

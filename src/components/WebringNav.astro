@@ -1,0 +1,33 @@
+---
+/**
+ * WebringNav Component
+ * Renders TUI webring navigation bars configured in src/config/indieweb.ts.
+ */
+import { indieweb } from '../config/indieweb';
+
+const webrings = indieweb.webrings;
+---
+
+{webrings.length > 0 && (
+  <div class="webring-list" aria-label="Webrings">
+    {webrings.map((ring) => (
+      <nav class="webring-nav" aria-label={ring.name}>
+        <span class="webring-bracket">[</span>
+        <a href={ring.indexUrl} target="_blank" rel="noopener noreferrer" class="webring-name">
+          {ring.name}
+        </a>
+        <span class="webring-sep">::</span>
+        <a href={ring.prevUrl} target="_blank" rel="noopener noreferrer">&larr; prev</a>
+        {ring.randomUrl && (
+          <>
+            <span class="webring-pipe">|</span>
+            <a href={ring.randomUrl} target="_blank" rel="noopener noreferrer">random</a>
+          </>
+        )}
+        <span class="webring-pipe">|</span>
+        <a href={ring.nextUrl} target="_blank" rel="noopener noreferrer">next &rarr;</a>
+        <span class="webring-bracket">]</span>
+      </nav>
+    ))}
+  </div>
+)}

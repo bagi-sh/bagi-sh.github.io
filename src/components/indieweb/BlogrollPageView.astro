@@ -1,0 +1,78 @@
+---
+/**
+ * BlogrollPageView Component
+ * Renders curated links from src/config/indieweb.ts and links to /blogroll.opml.
+ */
+import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
+import CategoriesSidebar from '../blog/CategoriesSidebar.astro';
+import { getCategories } from '../../lib/blog';
+import { indieweb } from '../../config/indieweb';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const categories = await getCategories(lang);
+const otherLang: Lang = lang === 'pt' ? 'en' : 'pt';
+const entries = indieweb.blogroll;
+---
+
+<LayoutGlobal
+  title="blogroll | Bagi-sh"
+  description={lang === 'pt' ? 'Lista de blogs e feeds recomendados.' : 'Recommended blogs and RSS feeds.'}
+  lang={lang}
+  switchedPath={`/${otherLang}/blog/blogroll/`}
+>
+  <div class="blog-shell">
+    <main class="blog-main">
+      <section class="tui-panel">
+        <nav class="breadcrumb-nav">
+          <a href={`/${lang}/blog/`}>blog</a>
+          <span> / blogroll</span>
+        </nav>
+
+        <h1 class="post-full-title">$ cat ~/blogroll.opml</h1>
+
+        <div class="stats-bar">
+          <span class="stat-chip">
+            <span class="stat-label">entries:</span> {entries.length}
+          </span>
+          <a href="/blogroll.opml" class="stat-chip stat-action-link" data-no-guard="true">
+            download /blogroll.opml &rarr;
+          </a>
+        </div>
+      </section>
+
+      <section class="tui-panel">
+        {entries.length === 0 ? (
+          <p class="empty-msg">[0 entries configured]</p>
+        ) : (
+          <ul class="posts-list">
+            {entries.map((item) => (
+              <li class="post-list-row">
+                <div class="post-row-top">
+                  {item.category && <span class="post-cat-badge">/{item.category}</span>}
+                  {item.feedUrl && (
+                    <a href={item.feedUrl} target="_blank" rel="noopener noreferrer" class="post-date">
+                      [rss]
+                    </a>
+                  )}
+                </div>
+                <h2 class="post-row-title">
+                  <a href={item.url} target="_blank" rel="noopener noreferrer">
+                    {item.title} &#8599;
+                  </a>
+                </h2>
+                {item.note && <p class="post-row-desc">{item.note}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+
+    <CategoriesSidebar lang={lang} categories={categories} />
+  </div>
+</LayoutGlobal>

@@ -87,17 +87,17 @@ const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
         {posts.length === 0 ? (
           <p class="empty-msg">{t('blog.emptyCat')}</p>
         ) : (
-          <ul class="posts-list" id="paginated-posts-list">
+          <ul class="posts-list h-feed" id="paginated-posts-list">
             {posts.map((post, idx) => {
               const pageNum = Math.floor(idx / PAGE_SIZE) + 1;
               return (
                 <li
-                  class="post-list-row"
+                  class="post-list-row h-entry"
                   data-page={pageNum}
                   style={pageNum > 1 ? 'display: none;' : undefined}
                 >
                   <div class="post-row-top">
-                    <time datetime={post.entry.data.pubDate.toISOString()} class="post-date">
+                    <time datetime={post.entry.data.pubDate.toISOString()} class="post-date dt-published">
                       {post.entry.data.pubDate.toLocaleDateString(locale)}
                     </time>
                     <span class="post-read-time">{post.readingTime}</span>
@@ -109,17 +109,17 @@ const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
                     )}
                   </div>
                   <h3 class="post-row-title">
-                    <a href={post.url}>{post.entry.data.title}</a>
+                    <a href={post.url} class="p-name u-url">{post.entry.data.title}</a>
                   </h3>
                   {(post.entry.data.tldr || post.entry.data.description) && (
-                    <p class="post-row-desc">
+                    <p class="post-row-desc p-summary">
                       {post.entry.data.tldr || post.entry.data.description}
                     </p>
                   )}
                   {post.entry.data.tags.length > 0 && (
                     <div class="post-row-tags">
                       {post.entry.data.tags.map((tag) => (
-                        <span class="tag-chip">#{tag}</span>
+                        <span class="tag-chip p-category">#{tag}</span>
                       ))}
                     </div>
                   )}

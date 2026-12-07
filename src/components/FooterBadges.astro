@@ -1,0 +1,36 @@
+---
+/**
+ * FooterBadges Component
+ * Renders local 88x31 pixel-art buttons configured in src/config/indieweb.ts.
+ */
+import { indieweb } from '../config/indieweb';
+
+const badges = indieweb.badges88x31;
+---
+
+{badges.length > 0 && (
+  <div class="footer-badges" aria-label="88x31 badges">
+    {badges.map((badge) => {
+      const img = (
+        <img
+          src={badge.src}
+          alt={badge.alt}
+          title={badge.title || badge.alt}
+          width="88"
+          height="31"
+          loading="lazy"
+          decoding="async"
+          class="badge-88x31"
+        />
+      );
+
+      return badge.href ? (
+        <a href={badge.href} target="_blank" rel="noopener noreferrer" class="badge-link">
+          {img}
+        </a>
+      ) : (
+        img
+      );
+    })}
+  </div>
+)}

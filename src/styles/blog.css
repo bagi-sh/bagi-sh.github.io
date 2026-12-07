@@ -588,6 +588,49 @@
   border-top: var(--border-width) solid var(--border-subtle);
 }
 
+.indieweb-context-box {
+  background-color: var(--bg-base);
+  border: var(--border-width) solid var(--border-subtle);
+  border-left: var(--border-active-width) solid var(--accent-term);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+  margin-bottom: var(--space-3);
+}
+
+.post-syndication {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) dashed var(--border-subtle);
+}
+
+.post-syndication h3 {
+  font-size: var(--text-sm);
+  color: var(--accent-term);
+  margin-bottom: var(--space-2);
+}
+
+.post-syndication ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.indieweb-kv-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--fg-secondary);
+}
+
+.indieweb-kv-key {
+  color: var(--accent-term);
+}
+
 .post-external-links h3 {
   font-size: 0.9rem;
   color: var(--accent-term);

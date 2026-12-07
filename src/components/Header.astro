@@ -17,9 +17,9 @@ interface Props {
 const { lang, switchedPath: customSwitchedPath, langUnavailable = false } = Astro.props;
 
 const targetLabel = lang === 'pt' ? 'EN' : 'PT';
-const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY;
-const usernameFm = import.meta.env.PUBLIC_LASTFM_USERNAME;
-const lbUsername = import.meta.env.PUBLIC_LISTENBRAINZ_USERNAME || '';
+const apiKey = import.meta.env.PUBLIC_LASTFM_API_KEY || '';
+const usernameFm = import.meta.env.PUBLIC_LASTFM_USERNAME || siteConfig.music.lastfmUsername;
+const lbUsername = import.meta.env.PUBLIC_LISTENBRAINZ_USERNAME || siteConfig.music.listenbrainzUsername;
 
 // Resolved navigation items with active detection
 const navLinks = getResolvedHeaderNav(Astro.url.pathname, lang);
