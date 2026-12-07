@@ -7,6 +7,7 @@ import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import WeeklyStats from '../../components/WeeklyStats.astro';
 import MatrixBg from '../../components/MatrixBg.astro';
 import { siteConfig } from '../../config/site';
+import { indieweb } from '../../config/indieweb';
 import { getResolvedHubCards, getExternalLinks, getSectionMeta } from '../../lib/navigation';
 
 const lang = 'pt';
@@ -55,20 +56,24 @@ const socialsMeta = getSectionMeta('socials', lang);
   <!-- Seção C: Contatos e Redes (Links Externos) -->
   <section class="external-links-section scroll-reveal">
     <div class="cards-group">
-      {externalLinks.map((link) => (
-        <a 
-          href={link.url} 
-          target={link.target || '_self'} 
-          rel={link.rel || undefined} 
-          class="external-link-card"
-        >
-          <div class="card-left">
-            <img src={link.icon} alt={link.name} class="card-icon" />
-            <span>{link.name}</span>
-          </div>
-          <span class="ext-icon">&#8599;</span>
-        </a>
-      ))}
+      {externalLinks.map((link) => {
+        const isRelMe = indieweb.relMeLinks.includes(link.url);
+        const relTokens = [isRelMe ? 'me' : '', link.rel || ''].filter(Boolean).join(' ') || undefined;
+        return (
+          <a
+            href={link.url}
+            target={link.target || '_self'}
+            rel={relTokens}
+            class="external-link-card"
+          >
+            <div class="card-left">
+              <img src={link.icon} alt={link.name} class="card-icon" />
+              <span>{link.name}</span>
+            </div>
+            <span class="ext-icon">&#8599;</span>
+          </a>
+        );
+      })}
     </div>
 
     <div class="section-desc">
