@@ -4,6 +4,7 @@
  */
 import type { APIRoute } from 'astro';
 import { getBlogPosts } from '../lib/blog';
+import { renderMarkdown } from '../lib/markdown';
 import { indieweb } from '../config/indieweb';
 import { siteConfig } from '../config/site';
 
@@ -27,28 +28,32 @@ export const GET: APIRoute = async ({ site }) => {
     (a, b) => b.entry.data.pubDate.valueOf() - a.entry.data.pubDate.valueOf()
   );
 
-  const itemsXml = allPosts
-    .map((post) => {
-      const link = `${baseUrl}${post.url}`;
-      const data = post.entry.data;
-      const summary = data.description || data.tldr || '';
-      const categories = [data.category, ...data.tags]
-        .map((c) => `      <category>${escapeXml(c)}</category>`)
-        .join('\n');
+  const itemsXml = (
+    await Promise.all(
+      allPosts.map(async (post) => {
+        const link = `${baseUrl}${post.url}`;
+        const data = post.entry.data;
+        const summary = data.description || data.tldr || '';
+        const htmlContent = (await renderMarkdown(post.entry.body)).replace(/]]>/g, ']]]]><![CDATA[>');
+        const categories = [data.category, ...data.tags]
+          .map((c) => `      <category>${escapeXml(c)}</category>`)
+          .join('\n');
 
-      return `    <item>
+        return `    <item>
       <title>${escapeXml(data.title)}</title>
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
       <pubDate>${data.pubDate.toUTCString()}</pubDate>
       <description>${escapeXml(summary)}</description>
+      <content:encoded><![CDATA[${htmlContent}]]></content:encoded>
 ${categories}
     </item>`;
-    })
-    .join('\n');
+      })
+    )
+  ).join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>${escapeXml(siteConfig.name)}</title>
     <link>${escapeXml(baseUrl)}/</link>
