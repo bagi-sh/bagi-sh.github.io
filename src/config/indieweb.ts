@@ -43,20 +43,88 @@ export interface IndieWebConfig {
 }
 
 export const indieweb: IndieWebConfig = {
-  siteUrl: 'https://bagi-sh.github.io',
+  siteUrl: "https://bagi-sh.github.io",
   author: {
-    name: 'bagi-sh',
-    email: 'bagi.aq@proton.me',
-    pronouns: 'any / agender',
-    avatar: '/icons/avatar.png',
+    name: "bagi-sh",
+    email: "bagi.aq@proton.me",
+    pronouns: "any / agender",
+    avatar: "/icons/avatar.png",
   },
   relMeLinks: [
-    'https://github.com/bagi-sh',
-    'https://listenbrainz.org/user/bagi-sh',
-    'mailto:bagi.aq@proton.me',
+    "https://github.com/bagi-sh",
+    "https://listenbrainz.org/user/bagi-sh",
+    "mailto:bagi.aq@proton.me",
   ],
   webmentionEndpoint: null,
-  badges88x31: [],
-  webrings: [],
-  blogroll: [],
+  // Exemplo: webmentionEndpoint: 'https://webmention.io/bagi-sh.github.io/webmention',
+
+  badges88x31: [
+    {
+      src: "/badges/antihentai.gif",
+      alt: "antihentai",
+      href: "",
+      title: "hentai is cool",
+    },
+    {
+      src: "/badges/nonbinary.png",
+      alt: "nonbinary",
+      href: "",
+      title: "bagi is my gender",
+    },
+
+    {
+      src: "/badges/anythingbut.gif",
+      alt: "nochrome",
+      href: "",
+      title: "just use mozilla bro",
+    },
+    {
+      src: "/badges/gnu-linux.gif",
+      alt: "",
+      href: "",
+      title: "",
+    },
+    {
+      src: "/badges/transnow2.gif",
+      alt: "",
+      href: "",
+      title: "",
+    },
+    {
+      src: "/badges/bufreepalestine.gif",
+      alt: "",
+      href: "",
+      title: "",
+    },
+    {
+      src: "/badges/che.gif",
+      alt: "che",
+      href: "",
+      title: "anticapitalism fr fr",
+    },
+    {
+      src: "/badges/construction.gif",
+      alt: "",
+      href: "",
+      title: "im just one person T-T",
+    },
+  ],
+  webrings: [
+    // {
+    //   name: 'example-ring',
+    //   indexUrl: 'https://ring.example.org/',
+    //   prevUrl: 'https://ring.example.org/prev',
+    //   nextUrl: 'https://ring.example.org/next',
+    //   randomUrl: 'https://ring.example.org/random',
+    // },
+  ],
+  blogroll: [
+    // {
+    //   title: 'Example Blog',
+    //   url: 'https://example.org',
+    //   feedUrl: 'https://example.org/rss.xml',
+    //   category: 'tech',
+    //   note: 'Short note about this blog.',
+    // },
+  ],
 };
