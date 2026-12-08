@@ -108,7 +108,7 @@
   font-size: 0.9rem;
   color: var(--fg-secondary);
   line-height: var(--leading-relaxed);
-  max-width: var(--prose-max);
+  max-width: 100%;
 }
 
 .post-content p {
