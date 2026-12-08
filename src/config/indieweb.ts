@@ -40,6 +40,8 @@ export interface IndieWebConfig {
   badges88x31: Badge88x31[];
   webrings: WebringConfig[];
   blogroll: BlogrollEntry[];
+  neighbours?: Badge88x31[];
+  myBadge?: Badge88x31 | null;
 }
 
 export const indieweb: IndieWebConfig = {
@@ -54,6 +56,9 @@ export const indieweb: IndieWebConfig = {
     "https://github.com/bagi-sh",
     "https://listenbrainz.org/user/bagi-sh",
     "mailto:bagi.aq@proton.me",
+    "https://www.reddit.com/user/nerokkj_user/",
+    "https://last.fm/user/nerokkj",
+    "https://discord.com/users/1163131680178049054",
   ],
   webmentionEndpoint: null,
   // Exemplo: webmentionEndpoint: 'https://webmention.io/bagi-sh.github.io/webmention',
@@ -81,8 +86,8 @@ export const indieweb: IndieWebConfig = {
     {
       src: "/badges/gnu-linux.gif",
       alt: "",
-      href: "",
-      title: "",
+      href: "https://bagi-sh.github.io/en/blog/uses",
+      title: "i use OpenSuse btw",
     },
     {
       src: "/badges/transnow2.gif",
@@ -93,8 +98,8 @@ export const indieweb: IndieWebConfig = {
     {
       src: "/badges/bufreepalestine.gif",
       alt: "",
-      href: "",
-      title: "",
+      href: "https://hillhouse.neocities.org/journal/notes/palestine",
+      title: "free palestine",
     },
     {
       src: "/badges/che.gif",
@@ -127,4 +132,6 @@ export const indieweb: IndieWebConfig = {
     //   note: 'Short note about this blog.',
     // },
   ],
+  neighbours: [],
+  myBadge: null,
 };
