@@ -55,7 +55,7 @@ To keep the site well-integrated with the open web without relying on external a
 
 ---
 
-### 5. Browser Runtime: Route Guard, Virtual Shell & Chaos Engine
+### 5. Browser Runtime: Route Guard
 
 On the client layer, I wanted to bring in some terminal aesthetics and interactivity:
 

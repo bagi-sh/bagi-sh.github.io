@@ -55,7 +55,7 @@ Todo o markup semântico usa **Microformats2** (`h-card`, `h-feed`, `h-entry`, `
 
 ---
 
-### 5. Runtime no Navegador: Route Guard, Shell Virtual & Chaos Engine
+### 5. Runtime no Navegador: Route Guard
 
 Na camada de cliente, eu quis trazer uma estética e interatividade de terminal:
 
