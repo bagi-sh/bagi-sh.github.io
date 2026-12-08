@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import LayoutGlobal from '../layouts/LayoutGlobal.astro';
-import MatrixBg from './MatrixBg.astro';
 import SeeAlso from './home/SeeAlso.astro';
 import ElsewhereWidget from './home/ElsewhereWidget.astro';
 import ChangelogWidget from './home/ChangelogWidget.astro';
@@ -33,8 +32,6 @@ const avatarSrc = indieweb.author.avatar || siteConfig.avatar;
 ---
 
 <LayoutGlobal title={siteConfig.titles[lang]} lang={lang}>
-  <MatrixBg />
-
   <div class="home-shell">
     {/* Bloco Superior: Avatar + Bio ({lang}-home.md) + Estatísticas e Status */}
     <section class="tui-panel home-hero-panel h-card">

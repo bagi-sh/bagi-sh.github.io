@@ -9,7 +9,7 @@
 
   Curious developer, are you? Welcome.
   try to find all the easter eggs and 
-  email me if you find.
+  message me if you find.
 -->
 ---
 import Header from '../components/Header.astro';
@@ -18,6 +18,7 @@ import { getLangFromUrl, type Lang } from '../i18n/ui';
 import '../styles/global.css';
 import KonamiEasteregg from '../components/KonamiEasteregg.astro';
 import { indieweb } from '../config/indieweb';
+import MatrixBg from '../components/MatrixBg.astro';
 import { siteConfig } from '../config/site';
 
 interface Props {
@@ -97,6 +98,7 @@ const ogLocale = currentLang === 'pt' ? 'pt_BR' : 'en_US';
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
   </head>
   <KonamiEasteregg/>
+  <MatrixBg/>
   <body>
     <Header lang={currentLang} switchedPath={switchedPath} langUnavailable={langUnavailable} />
     <main class="content-container">
