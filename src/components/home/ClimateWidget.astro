@@ -1,0 +1,416 @@
+---
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  city?: string;
+  latitude?: number;
+  longitude?: number;
+  timezone?: string;
+}
+
+const {
+  lang,
+  city = 'Salvador, BA',
+  latitude = -12.9714,
+  longitude = -38.5014,
+  timezone = 'America/Bahia',
+} = Astro.props;
+
+const isPt = lang === 'pt';
+---
+
+<section
+  class="tui-panel climate-widget"
+  id="climate-widget"
+  data-lang={lang}
+  data-lat={latitude}
+  data-lon={longitude}
+  data-tz={timezone}
+>
+  <header class="climate-header">
+    <h2 class="panel-heading">{isPt ? '// estado' : '// status'}</h2>
+    <span class="climate-tz">GMT-3</span>
+  </header>
+
+  <div class="climate-time-box">
+    <span class="climate-label">{city}</span>
+    <time class="climate-clock" id="climate-clock">--:--:--</time>
+    <span class="climate-date" id="climate-date">----</span>
+  </div>
+
+  <div class="climate-weather-box">
+    <div class="climate-temp-row">
+      <span class="climate-temp" id="climate-temp">--°C</span>
+      <span class="climate-condition" id="climate-condition">
+        {isPt ? 'carregando...' : 'loading...'}
+      </span>
+    </div>
+    <div class="climate-extra">
+      <span>
+        {isPt ? 'sensação' : 'feels'}: <strong id="climate-feels">--°C</strong>
+      </span>
+      <span>
+        {isPt ? 'umidade' : 'humidity'}: <strong id="climate-humidity">--%</strong>
+      </span>
+    </div>
+  </div>
+
+  <div class="climate-forecast-box">
+    <h3 class="forecast-heading">{isPt ? '// próximas 6h' : '// next 6h'}</h3>
+    <div class="hourly-grid" id="climate-hourly">
+      <span class="forecast-loading">{isPt ? 'carregando...' : 'loading...'}</span>
+    </div>
+  </div>
+
+  <div class="climate-forecast-box">
+    <h3 class="forecast-heading">{isPt ? '// próximos 7 dias' : '// next 7 days'}</h3>
+    <ul class="daily-list" id="climate-daily">
+      <li class="forecast-loading">{isPt ? 'carregando...' : 'loading...'}</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  const root = document.getElementById('climate-widget');
+  if (root) {
+    const lang = root.dataset.lang === 'en' ? 'en' : 'pt';
+    const lat = root.dataset.lat || '-12.9714';
+    const lon = root.dataset.lon || '-38.5014';
+    const tz = root.dataset.tz || 'America/Bahia';
+
+    const clockEl = document.getElementById('climate-clock');
+    const dateEl = document.getElementById('climate-date');
+    const tempEl = document.getElementById('climate-temp');
+    const condEl = document.getElementById('climate-condition');
+    const feelsEl = document.getElementById('climate-feels');
+    const humEl = document.getElementById('climate-humidity');
+    const hourlyEl = document.getElementById('climate-hourly');
+    const dailyEl = document.getElementById('climate-daily');
+
+    const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+
+    function updateClock() {
+      const now = new Date();
+      if (clockEl) {
+        clockEl.textContent = new Intl.DateTimeFormat(locale, {
+          timeZone: tz,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        }).format(now);
+      }
+      if (dateEl) {
+        dateEl.textContent = new Intl.DateTimeFormat(locale, {
+          timeZone: tz,
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+        }).format(now);
+      }
+    }
+
+    function describeWmo(code: number, short = false): string {
+      const ptMap: Record<number, [string, string]> = {
+        0: ['céu limpo', 'limpo'],
+        1: ['poucas nuvens', 'poucas nuv.'],
+        2: ['parcialmente nublado', 'parc. nubl.'],
+        3: ['nublado', 'nublado'],
+        45: ['neblina', 'neblina'],
+        48: ['neblina', 'neblina'],
+        51: ['garoa leve', 'garoa'],
+        53: ['garoa', 'garoa'],
+        55: ['garoa forte', 'garoa'],
+        61: ['chuva leve', 'chuva leve'],
+        63: ['chuva moderada', 'chuva'],
+        65: ['chuva forte', 'chuva forte'],
+        80: ['pancadas de chuva', 'pancadas'],
+        81: ['pancadas moderadas', 'pancadas'],
+        82: ['pancadas fortes', 'temporal'],
+        95: ['trovoada', 'trovoada'],
+      };
+      const enMap: Record<number, [string, string]> = {
+        0: ['clear sky', 'clear'],
+        1: ['mainly clear', 'mostly clear'],
+        2: ['partly cloudy', 'part. cloudy'],
+        3: ['overcast', 'overcast'],
+        45: ['fog', 'fog'],
+        48: ['fog', 'fog'],
+        51: ['light drizzle', 'drizzle'],
+        53: ['drizzle', 'drizzle'],
+        55: ['dense drizzle', 'drizzle'],
+        61: ['light rain', 'light rain'],
+        63: ['moderate rain', 'rain'],
+        65: ['heavy rain', 'heavy rain'],
+        80: ['rain showers', 'showers'],
+        81: ['mod. showers', 'showers'],
+        82: ['heavy showers', 'storm'],
+        95: ['thunderstorm', 'thunder'],
+      };
+      const entry = (lang === 'pt' ? ptMap : enMap)[code];
+      if (!entry) return lang === 'pt' ? 'variável' : 'variable';
+      return short ? entry[1] : entry[0];
+    }
+
+    async function fetchWeather() {
+      try {
+        const url =
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+          `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code` +
+          `&hourly=temperature_2m,weather_code` +
+          `&daily=weather_code,temperature_2m_max,temperature_2m_min` +
+          `&forecast_days=8&timezone=${encodeURIComponent(tz)}`;
+
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('weather fetch failed');
+        const data = await res.json();
+
+        const cur = data?.current;
+        if (cur) {
+          if (tempEl) tempEl.textContent = `${Math.round(cur.temperature_2m)}°C`;
+          if (feelsEl) feelsEl.textContent = `${Math.round(cur.apparent_temperature)}°C`;
+          if (humEl) humEl.textContent = `${Math.round(cur.relative_humidity_2m)}%`;
+          if (condEl) condEl.textContent = describeWmo(Number(cur.weather_code));
+        }
+
+        // Próximas 6 horas
+        if (hourlyEl && data?.hourly?.time && cur?.time) {
+          const times: string[] = data.hourly.time;
+          const temps: number[] = data.hourly.temperature_2m || [];
+          const codes: number[] = data.hourly.weather_code || [];
+
+          const startIdx = times.findIndex((t) => t > cur.time);
+          const sliceStart = startIdx >= 0 ? startIdx : 0;
+          const nextHours = times.slice(sliceStart, sliceStart + 6);
+
+          hourlyEl.innerHTML = nextHours
+            .map((iso, offset) => {
+              const idx = sliceStart + offset;
+              const hourLabel = iso.slice(11, 16);
+              const temp = Math.round(temps[idx] ?? 0);
+              const cond = describeWmo(Number(codes[idx] ?? 0), true);
+              return `
+                <div class="hourly-cell">
+                  <span class="hourly-time">${hourLabel}</span>
+                  <strong class="hourly-temp">${temp}°C</strong>
+                  <span class="hourly-cond">${cond}</span>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        // Próximos 7 dias
+        if (dailyEl && data?.daily?.time) {
+          const days: string[] = data.daily.time.slice(1, 8);
+          const maxs: number[] = (data.daily.temperature_2m_max || []).slice(1, 8);
+          const mins: number[] = (data.daily.temperature_2m_min || []).slice(1, 8);
+          const codes: number[] = (data.daily.weather_code || []).slice(1, 8);
+
+          dailyEl.innerHTML = days
+            .map((dateStr, i) => {
+              const weekday = new Intl.DateTimeFormat(locale, {
+                weekday: 'short',
+              }).format(new Date(`${dateStr}T12:00:00`));
+              const cond = describeWmo(Number(codes[i] ?? 0), true);
+              const minT = Math.round(mins[i] ?? 0);
+              const maxT = Math.round(maxs[i] ?? 0);
+
+              return `
+                <li class="daily-row">
+                  <span class="daily-day">${weekday}</span>
+                  <span class="daily-cond">${cond}</span>
+                  <span class="daily-range">${minT}° / <strong>${maxT}°</strong></span>
+                </li>
+              `;
+            })
+            .join('');
+        }
+      } catch {
+        const errMsg = lang === 'pt' ? 'indisponível' : 'unavailable';
+        if (condEl) condEl.textContent = errMsg;
+        if (hourlyEl) hourlyEl.innerHTML = `<span class="forecast-loading">${errMsg}</span>`;
+        if (dailyEl) dailyEl.innerHTML = `<li class="forecast-loading">${errMsg}</li>`;
+      }
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    fetchWeather();
+  }
+</script>
+
+<style>
+  .climate-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+  }
+
+  .climate-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .climate-header .panel-heading {
+    margin: 0;
+  }
+
+  .climate-tz {
+    font-size: 0.75rem;
+    color: var(--text-muted, #6e7a94);
+    border: 1px solid var(--border-color, #2d3954);
+    padding: 0.1rem 0.4rem;
+  }
+
+  .climate-time-box,
+  .climate-weather-box,
+  .climate-forecast-box {
+    border: 1px solid var(--border-color, #2d3954);
+    background: var(--bg-deep, #05060a);
+    padding: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .climate-label {
+    font-size: 0.78rem;
+    color: var(--text-muted, #6e7a94);
+  }
+
+  .climate-clock {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-color, #4d9eff);
+    letter-spacing: 0.04em;
+  }
+
+  .climate-date {
+    font-size: 0.8rem;
+    color: var(--text-main, #c8d0e0);
+  }
+
+  .climate-temp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .climate-temp {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-main, #c8d0e0);
+  }
+
+  .climate-condition {
+    font-size: 0.82rem;
+    color: var(--accent-color, #4d9eff);
+    text-align: right;
+  }
+
+  .climate-extra {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--text-muted, #6e7a94);
+    border-top: 1px dashed var(--border-color, #2d3954);
+    padding-top: 0.4rem;
+    margin-top: 0.15rem;
+  }
+
+  .forecast-heading {
+    margin: 0 0 0.25rem;
+    font-size: 0.78rem;
+    color: var(--text-muted, #6e7a94);
+    font-weight: 600;
+  }
+
+  .forecast-loading {
+    font-size: 0.76rem;
+    color: var(--text-muted, #6e7a94);
+  }
+
+  .hourly-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .hourly-grid :global(.hourly-cell) {
+    border: 1px dashed var(--border-color, #2d3954);
+    padding: 0.35rem 0.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    font-size: 0.75rem;
+  }
+
+  .hourly-grid :global(.hourly-time) {
+    color: var(--text-muted, #6e7a94);
+    font-size: 0.7rem;
+  }
+
+  .hourly-grid :global(.hourly-temp) {
+    color: var(--text-main, #c8d0e0);
+    font-size: 0.85rem;
+  }
+
+  .hourly-grid :global(.hourly-cond) {
+    color: var(--accent-color, #4d9eff);
+    font-size: 0.68rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .daily-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .daily-list :global(.daily-row) {
+    display: grid;
+    grid-template-columns: 3.2rem 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px dashed rgba(45, 57, 84, 0.55);
+  }
+
+  .daily-list :global(.daily-row:last-child) {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .daily-list :global(.daily-day) {
+    color: var(--text-main, #c8d0e0);
+    text-transform: lowercase;
+  }
+
+  .daily-list :global(.daily-cond) {
+    color: var(--text-muted, #6e7a94);
+    font-size: 0.74rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .daily-list :global(.daily-range) {
+    color: var(--text-muted, #6e7a94);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .daily-list :global(.daily-range strong) {
+    color: var(--text-main, #c8d0e0);
+  }
+</style>

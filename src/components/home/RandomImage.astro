@@ -1,0 +1,118 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  intervalMs?: number;
+}
+
+const { lang, intervalMs = 60000 } = Astro.props;
+const isPt = lang === 'pt';
+
+const memesDir = path.join(process.cwd(), 'public', 'memes');
+let images: string[] = [];
+
+try {
+  if (fs.existsSync(memesDir)) {
+    images = fs
+      .readdirSync(memesDir)
+      .filter((file) => /\.(png|jpe?g|gif|webp|avif)$/i.test(file))
+      .map((file) => `/memes/${file}`);
+  }
+} catch {
+  images = [];
+}
+
+const initialImage = images[0] || '';
+---
+
+<section
+  class="tui-panel random-image-widget"
+  id="random-image-widget"
+  data-images={JSON.stringify(images)}
+  data-interval={intervalMs}
+>
+  <div class="random-image-frame">
+    {initialImage ? (
+      <img
+        id="random-meme-img"
+        src={initialImage}
+        alt={isPt ? 'meme aleatório' : 'random meme'}
+        class="random-meme-img"
+        loading="lazy"
+      />
+    ) : (
+      <p class="empty-msg">
+        {isPt ? 'nenhuma imagem em /public/memes' : 'no images in /public/memes'}
+      </p>
+    )}
+  </div>
+</section>
+
+<script>
+  const container = document.getElementById('random-image-widget');
+  const imgEl = document.getElementById('random-meme-img') as HTMLImageElement | null;
+
+  if (container && imgEl) {
+    let images: string[] = [];
+    try {
+      images = JSON.parse(container.dataset.images || '[]');
+    } catch {
+      images = [];
+    }
+
+    const intervalMs = Number(container.dataset.interval) || 60000;
+    let currentIndex = 0;
+
+    function pickNextImage() {
+      if (images.length === 0) return;
+      if (images.length === 1) {
+        imgEl!.src = images[0];
+        return;
+      }
+      let nextIndex = currentIndex;
+      while (nextIndex === currentIndex) {
+        nextIndex = Math.floor(Math.random() * images.length);
+      }
+      currentIndex = nextIndex;
+      imgEl!.src = images[currentIndex];
+    }
+
+    if (images.length > 1) {
+      // Sorteio inicial diferente em cada visita
+      currentIndex = Math.floor(Math.random() * images.length);
+      imgEl.src = images[currentIndex];
+      setInterval(pickNextImage, intervalMs);
+    }
+  }
+</script>
+
+<style>
+  .random-image-widget {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 300px;
+    padding: 0.75rem;
+  }
+
+  .random-image-frame {
+    border: 1px solid var(--border-color, #2d3954);
+    background: var(--bg-deep, #05060a);
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .random-meme-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>

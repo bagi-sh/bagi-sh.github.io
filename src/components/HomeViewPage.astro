@@ -1,0 +1,233 @@
+---
+import { getCollection } from 'astro:content';
+import LayoutGlobal from '../layouts/LayoutGlobal.astro';
+import MatrixBg from './MatrixBg.astro';
+import SeeAlso from './home/SeeAlso.astro';
+import ElsewhereWidget from './home/ElsewhereWidget.astro';
+import ChangelogWidget from './home/ChangelogWidget.astro';
+import ClimateWidget from './home/ClimateWidget.astro';
+import RandomImage from './home/RandomImage.astro';
+import { siteConfig } from '../config/site';
+import { indieweb } from '../config/indieweb';
+import { getBlogStats } from '../lib/blog';
+import { getLocale, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const locale = getLocale(lang);
+
+const [bioEntries, blogStats] = await Promise.all([
+  getCollection('bio'),
+  getBlogStats(lang),
+]);
+
+const homeBio = bioEntries.find(
+  (entry) => entry.slug === `${lang}-home` || entry.id.startsWith(`${lang}-home.`)
+);
+const bioRendered = homeBio ? await homeBio.render() : null;
+const avatarSrc = indieweb.author.avatar || siteConfig.avatar;
+---
+
+<LayoutGlobal title={siteConfig.titles[lang]} lang={lang}>
+  <MatrixBg />
+
+  <div class="home-shell">
+    {/* Bloco Superior: Avatar + Bio ({lang}-home.md) + Estatísticas e Status */}
+    <section class="tui-panel home-hero-panel h-card">
+      <div class="home-hero-top">
+        <div class="home-avatar-wrap">
+          <img
+            src={avatarSrc}
+            alt={siteConfig.username}
+            class="home-avatar u-photo"
+            width="140"
+            height="140"
+          />
+        </div>
+
+        <div class="home-bio-wrap">
+          <div class="home-identity">
+            <h1 class="home-username p-name">
+              <a href={indieweb.siteUrl} class="u-url" hidden>{indieweb.author.name}</a>
+              {siteConfig.username.toLowerCase()}
+            </h1>
+            <span class="home-handle">{siteConfig.handle}</span>
+          </div>
+
+          <div class="home-bio-content reading-measure p-note">
+            {bioRendered ? (
+              <bioRendered.Content />
+            ) : (
+              <p>{siteConfig.bios[lang]}</p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-bar home-stats-bar">
+        {homeBio?.data.status && (
+          <span class="stat-chip stat-status">
+            <span class="stat-label">status:</span> {homeBio.data.status}
+          </span>
+        )}
+        {homeBio?.data.currentFocus && (
+          <span class="stat-chip">
+            <span class="stat-label">{lang === 'pt' ? 'foco' : 'focus'}:</span>{' '}
+            {homeBio.data.currentFocus}
+          </span>
+        )}
+        <span class="stat-chip">
+          <span class="stat-label">{t('blog.totalPosts')}:</span> {blogStats.totalPosts}
+        </span>
+        <span class="stat-chip">
+          <span class="stat-label">{t('blog.latestPost')}:</span>{' '}
+          {blogStats.latestPostDate
+            ? blogStats.latestPostDate.toLocaleDateString(locale)
+            : t('blog.none')}
+        </span>
+      </div>
+    </section>
+
+    {/* Linha do Meio: Veja também + Find me elsewhere */}
+    <div class="home-mid-grid">
+      <SeeAlso lang={lang} />
+      <ElsewhereWidget lang={lang} />
+    </div>
+
+<!-- 
+⠀⠀⠀⠀⠀⠀⣀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣷⣶⣶⣶⣶⣶⣶⣤⣄⣀⣀⣀⣀⣀⡀⠀⠀⠀
+⠀⠀⠀⠀⠀⠸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀
+⠀⠀⠀⠀⠀⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠁⠀⠀⠀
+⠀⠀⠀⠀⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣇⠀⠀⠀⠀
+⠀⠀⠀⠀⣿⣿⣿⣿⠿⠿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀
+⠀⠀⠀⠀⠸⣿⣿⣿⣦⡀⠀⣹⣿⣿⣿⣿⠟⠉⠉⠙⣻⣿⣿⡟⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠘⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦⣤⣴⣿⣿⣿⠟⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⢠⣾⣿⣿⣿⣿⣦⣴⣿⣿⣿⣿⣿⣿⠟⠉⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠈⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀
+this is "Bereguejoson". Dont touch -->
+
+    {/* Linha Inferior: Changelog + Clima/Estado + Imagem Aleatória */}
+    <div class="home-widgets-grid">
+      <ChangelogWidget lang={lang} />
+      <ClimateWidget lang={lang} />
+      <RandomImage lang={lang} />
+    </div>
+  </div>
+</LayoutGlobal>
+
+<style>
+  .home-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 2.5rem;
+  }
+
+  .home-hero-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .home-hero-top {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .home-avatar-wrap {
+    flex-shrink: 0;
+    border: 1px solid var(--border-color, #2d3954);
+    background: var(--bg-deep, #05060a);
+    padding: 4px;
+  }
+
+  .home-avatar {
+    display: block;
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+  }
+
+  .home-bio-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .home-identity {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .home-username {
+    margin: 0;
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+
+  .home-handle {
+    color: var(--text-muted, #6e7a94);
+    font-size: 0.9rem;
+  }
+
+  .home-bio-content :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .home-bio-content :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .home-stats-bar {
+    border-top: 1px dashed var(--border-color, #2d3954);
+    padding-top: 0.85rem;
+    margin-top: 0;
+  }
+
+  .home-mid-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .home-widgets-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 0.85fr;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  @media (max-width: 900px) {
+    .home-mid-grid,
+    .home-widgets-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .home-hero-top {
+      flex-direction: column;
+    }
+
+    .home-avatar {
+      width: 112px;
+      height: 112px;
+    }
+  }
+</style>

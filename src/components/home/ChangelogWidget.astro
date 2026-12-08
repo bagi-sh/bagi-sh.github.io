@@ -1,0 +1,135 @@
+---
+import { execSync } from 'node:child_process';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  limit?: number;
+}
+
+interface CommitEntry {
+  hash: string;
+  shortHash: string;
+  message: string;
+  date: string;
+}
+
+const { lang, limit = 15 } = Astro.props;
+const isPt = lang === 'pt';
+
+let commits: CommitEntry[] = [];
+try {
+  const raw = execSync(
+    `git log -n ${limit} --pretty=format:"%H|%h|%s|%ad" --date=short`,
+    { encoding: 'utf-8' }
+  ).trim();
+
+  if (raw) {
+    commits = raw.split('\n').map((line) => {
+      const [hash, shortHash, message, date] = line.split('|');
+      return { hash, shortHash, message, date };
+    });
+  }
+} catch {
+  commits = [];
+}
+---
+
+<section class="tui-panel changelog-widget">
+  <h2 class="panel-heading">{isPt ? '// changelog' : '// changelog'}</h2>
+
+  {commits.length === 0 ? (
+    <p class="empty-msg">
+      {isPt ? 'histórico git indisponível.' : 'git history unavailable.'}
+    </p>
+  ) : (
+    <ul class="commit-list">
+      {commits.map((commit) => (
+        <li class="commit-card">
+          <div class="commit-meta">
+            <a
+              href={`https://github.com/bagi-sh/bagi-sh.github.io/commit/${commit.hash}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="commit-hash"
+            >
+              {commit.shortHash}
+            </a>
+            <time class="commit-date" datetime={commit.date}>
+              {commit.date}
+            </time>
+          </div>
+          <p class="commit-msg">{commit.message}</p>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<style>
+.changelog-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 0;
+    min-height: 100%;
+  }
+
+  .commit-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0.25rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .commit-card {
+    border: 1px solid var(--border-color, #2d3954);
+    background: var(--bg-deep, #05060a);
+    padding: 0.55rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .commit-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+  }
+
+  .commit-hash {
+    color: var(--accent-color, #4d9eff);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .commit-hash:hover {
+    text-decoration: underline;
+  }
+
+  .commit-date {
+    color: var(--text-muted, #6e7a94);
+  }
+
+  .commit-msg {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: var(--text-main, #c8d0e0);
+    word-break: break-word;
+  }
+
+  @media (max-width: 900px) {
+    .changelog-widget {
+      height: auto;
+      min-height: 0;
+      max-height: 360px;
+    }
+  }
+</style>
