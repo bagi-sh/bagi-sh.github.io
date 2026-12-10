@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { SimplePool, useWebSocketImplementation } from "nostr-tools";
+import { SimplePool, useWebSocketImplementation } from "nostr-tools/pool";
 import WebSocket from "ws";
 import { GUESTBOOK_CONFIG } from "../src/config/indieweb";
 import { mergeEventsIntoState } from "../src/lib/nostr/client";

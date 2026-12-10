@@ -7,11 +7,10 @@ import {
   finalizeEvent,
   getPublicKey,
   nip19,
-  SimplePool,
-  useWebSocketImplementation,
   verifyEvent,
   type Event,
 } from "nostr-tools";
+import { SimplePool, useWebSocketImplementation } from "nostr-tools/pool";
 import WebSocket from "ws";
 import { GUESTBOOK_CONFIG } from "../src/config/indieweb";
 import {
