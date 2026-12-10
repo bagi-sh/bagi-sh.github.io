@@ -1,0 +1,348 @@
+---
+import type { Lang } from '../../i18n/ui';
+import rawSnapshot from '../../data/guestbook.json';
+import rawBlocked from '../../data/blocked-events.json';
+import type {
+  BlockedEventsData,
+  GuestbookEntry,
+  GuestbookSnapshot,
+} from '../../lib/nostr/types';
+
+interface Props {
+  lang: Lang;
+  intervalMs?: number;
+}
+
+const { lang, intervalMs = 60000 } = Astro.props;
+const isPt = lang === 'pt';
+
+let snapshotValid = true;
+let initialEntries: GuestbookEntry[] = [];
+let lastSyncedAt = 0;
+
+try {
+  const snapshot = rawSnapshot as GuestbookSnapshot;
+  if (!snapshot || !Array.isArray(snapshot.entries)) {
+    snapshotValid = false;
+  } else {
+    initialEntries = snapshot.entries;
+    lastSyncedAt = Number(snapshot.lastSyncedAt) || 0;
+  }
+} catch {
+  snapshotValid = false;
+}
+
+const blockedIds = ((rawBlocked as BlockedEventsData)?.blockedIds ?? []) as string[];
+const shoutwallHref = `/${lang}/shoutwall`;
+---
+
+<section
+  class="tui-panel shoutbox-widget"
+  id="shoutbox-widget"
+  data-lang={lang}
+  data-interval={intervalMs}
+  data-last-synced={lastSyncedAt}
+  data-snapshot-valid={String(snapshotValid)}
+  data-entries={JSON.stringify(initialEntries)}
+  data-blocked={JSON.stringify(blockedIds)}
+>
+  <header class="shoutbox-header">
+    <h2 class="panel-heading">// SHOUTBOX</h2>
+  </header>
+
+  <div class="shoutbox-body" id="shoutbox-body">
+    <p class="shoutbox-state-msg" id="shoutbox-state-msg">
+      {!snapshotValid
+        ? isPt
+          ? 'erro ao carregar o cache do shoutbox.'
+          : 'failed to load shoutbox cache.'
+        : initialEntries.length === 0
+          ? isPt
+            ? 'nenhuma mensagem, seja o primeiro.'
+            : 'no messages yet, be the first.'
+          : isPt
+            ? 'carregando...'
+            : 'loading...'}
+    </p>
+  </div>
+
+  <footer class="shoutbox-footer">
+    <a href={shoutwallHref} class="shoutbox-more-link">
+      {isPt ? 'enviar mensagem/ler mais >' : 'leave a message/read more >'}
+    </a>
+  </footer>
+</section>
+
+<script>
+  import type { Lang } from '../../i18n/ui';
+  import { fetchDeltaSince } from '../../lib/nostr/client';
+  import { buildSignatureElement } from '../../lib/nostr/signature-renderer';
+  import type { GuestbookEntry } from '../../lib/nostr/types';
+
+  const root = document.getElementById('shoutbox-widget');
+  const bodyEl = document.getElementById('shoutbox-body');
+
+  if (root && bodyEl) {
+    const lang: Lang = root.dataset.lang === 'en' ? 'en' : 'pt';
+    const isPt = lang === 'pt';
+    const intervalMs = Number(root.dataset.interval) || 60000;
+    const lastSyncedAt = Number(root.dataset.lastSynced) || 0;
+    const snapshotValid = root.dataset.snapshotValid === 'true';
+
+    let entries: GuestbookEntry[] = [];
+    let blockedIds: string[] = [];
+    let hasError = !snapshotValid;
+
+    try {
+      const parsed = JSON.parse(root.dataset.entries || '[]');
+      if (Array.isArray(parsed)) entries = parsed;
+      else hasError = true;
+    } catch {
+      hasError = true;
+    }
+
+    try {
+      const parsedBlocked = JSON.parse(root.dataset.blocked || '[]');
+      if (Array.isArray(parsedBlocked)) blockedIds = parsedBlocked;
+    } catch {
+      blockedIds = [];
+    }
+
+    let currentIndex = -1;
+
+    function renderStateMessage(text: string, isError = false) {
+      bodyEl!.replaceChildren();
+      const p = document.createElement('p');
+      p.className = isError
+        ? 'shoutbox-state-msg shoutbox-error-msg'
+        : 'shoutbox-state-msg';
+      p.textContent = text;
+      bodyEl!.appendChild(p);
+    }
+
+    function renderEntry(entry: GuestbookEntry) {
+      bodyEl!.replaceChildren();
+
+      const topRow = document.createElement('div');
+      topRow.className = 'shoutbox-author-row';
+
+      const nameEl = document.createElement('strong');
+      nameEl.className = 'shoutbox-name';
+      nameEl.textContent = entry.name;
+      topRow.appendChild(nameEl);
+
+      if (entry.sig && entry.sigType === 'badge') {
+        const badgeWrap = document.createElement('div');
+        badgeWrap.className = 'shoutbox-badge-wrap';
+        badgeWrap.appendChild(
+          buildSignatureElement(entry.sig, entry.sigType, lang),
+        );
+        topRow.appendChild(badgeWrap);
+      }
+
+      bodyEl!.appendChild(topRow);
+
+      if (entry.sig && entry.sigType !== 'badge') {
+        const sigLine = document.createElement('div');
+        sigLine.className = 'shoutbox-sig-line';
+        sigLine.appendChild(
+          buildSignatureElement(entry.sig, entry.sigType, lang),
+        );
+        bodyEl!.appendChild(sigLine);
+      }
+
+      const msgBox = document.createElement('div');
+      msgBox.className = 'shoutbox-msg-box';
+
+      const msgText = document.createElement('p');
+      msgText.className = 'shoutbox-msg-text';
+      msgText.textContent = entry.content;
+
+      msgBox.appendChild(msgText);
+      bodyEl!.appendChild(msgBox);
+    }
+
+    function showRandomEntry() {
+      if (entries.length === 0) {
+        if (hasError) {
+          renderStateMessage(
+            isPt
+              ? 'erro ao conectar aos relays/cache.'
+              : 'could not reach relays/cache.',
+            true,
+          );
+        } else {
+          renderStateMessage(
+            isPt
+              ? 'nenhuma mensagem, seja o primeiro.'
+              : 'no messages yet, be the first.',
+          );
+        }
+        return;
+      }
+
+      if (entries.length === 1) {
+        currentIndex = 0;
+      } else {
+        let next = currentIndex;
+        while (next === currentIndex) {
+          next = Math.floor(Math.random() * entries.length);
+        }
+        currentIndex = next;
+      }
+
+      renderEntry(entries[currentIndex]);
+    }
+
+    showRandomEntry();
+
+    if (intervalMs > 0) {
+      setInterval(() => {
+        if (entries.length > 1) showRandomEntry();
+      }, intervalMs);
+    }
+
+    // Busca delta em runtime sem travar a renderização inicial
+    fetchDeltaSince({
+      sinceTimestamp: lastSyncedAt > 0 ? lastSyncedAt + 1 : 0,
+      blockedIds,
+      lang,
+    })
+      .then(({ entries: deltaEntries }) => {
+        if (deltaEntries.length > 0) {
+          const existingIds = new Set(entries.map((e) => e.id));
+          const fresh = deltaEntries.filter((e) => !existingIds.has(e.id));
+          if (fresh.length > 0) {
+            const wasEmpty = entries.length === 0;
+            entries = [...fresh, ...entries];
+            hasError = false;
+            if (wasEmpty) showRandomEntry();
+          }
+        }
+      })
+      .catch(() => {
+        if (entries.length === 0) {
+          hasError = true;
+          showRandomEntry();
+        }
+      });
+  }
+</script>
+
+<style>
+  .shoutbox-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .shoutbox-header .panel-heading {
+    margin: 0;
+  }
+
+  .shoutbox-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-height: 0;
+  }
+
+  .shoutbox-widget :global(.shoutbox-author-row) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 31px;
+  }
+
+  .shoutbox-widget :global(.shoutbox-name) {
+    color: var(--text-main, #c8d0e0);
+    font-size: 0.92rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shoutbox-widget :global(.shoutbox-badge-wrap) {
+    flex-shrink: 0;
+  }
+
+  .shoutbox-widget :global(.gb-badge-88x31) {
+    display: block;
+    width: 88px;
+    height: 31px;
+    image-rendering: pixelated;
+    border: 1px solid var(--border-color, #2d3954);
+  }
+
+  .shoutbox-widget :global(.shoutbox-sig-line) {
+    font-size: 0.76rem;
+    color: var(--text-muted, #6e7a94);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shoutbox-widget :global(.shoutbox-sig-line a) {
+    color: var(--accent-color, #4d9eff);
+    text-decoration: none;
+  }
+
+  .shoutbox-widget :global(.shoutbox-sig-line a:hover) {
+    text-decoration: underline;
+  }
+
+  .shoutbox-widget :global(.shoutbox-msg-box) {
+    flex: 1;
+    border: 1px solid var(--border-color, #2d3954);
+    background: var(--bg-deep, #05060a);
+    padding: 0.55rem 0.65rem;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .shoutbox-widget :global(.shoutbox-msg-text) {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--text-main, #c8d0e0);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+  }
+
+  .shoutbox-widget :global(.shoutbox-state-msg) {
+    margin: auto 0;
+    font-size: 0.8rem;
+    color: var(--text-muted, #6e7a94);
+    text-align: center;
+    padding: 0.75rem 0.4rem;
+    border: 1px dashed var(--border-color, #2d3954);
+  }
+
+  .shoutbox-widget :global(.shoutbox-error-msg) {
+    color: #ff6b6b;
+  }
+
+  .shoutbox-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.15rem;
+  }
+
+  .shoutbox-more-link {
+    font-size: 0.76rem;
+    color: var(--accent-color, #4d9eff);
+    text-decoration: none;
+  }
+
+  .shoutbox-more-link:hover {
+    text-decoration: underline;
+  }
+</style>

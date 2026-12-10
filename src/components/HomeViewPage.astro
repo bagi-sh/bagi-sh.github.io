@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import ShoutboxWidget from './home/ShoutboxWidget.astro';
 import LayoutGlobal from '../layouts/LayoutGlobal.astro';
 import SeeAlso from './home/SeeAlso.astro';
 import ElsewhereWidget from './home/ElsewhereWidget.astro';
@@ -111,13 +112,16 @@ const avatarSrc = indieweb.author.avatar || siteConfig.avatar;
 ⠀⠀⠀⠀⠀⠀⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀
 this is "Bereguejoson". Dont touch -->
 
-    {/* Linha Inferior: Changelog + Clima/Estado + Imagem Aleatória */}
-    <div class="home-widgets-grid">
-      <ChangelogWidget lang={lang} />
-      <ClimateWidget lang={lang} />
-      <RandomImage lang={lang} />
-    </div>
+{/* Substituir a .home-widgets-grid atual por: */}
+<div class="home-widgets-grid">
+  <ChangelogWidget lang={lang} />
+  <ClimateWidget lang={lang} />
+  <div class="home-side-stack">
+    <RandomImage lang={lang} />
+    <ShoutboxWidget lang={lang} />
   </div>
+</div>
+
 </LayoutGlobal>
 
 <style>
@@ -129,6 +133,14 @@ this is "Bereguejoson". Dont touch -->
     margin: 0 auto;
     padding: 1.5rem 1rem 2.5rem;
   }
+
+.home-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  height: 100%;
+  min-height: 0;
+}
 
   .home-hero-panel {
     display: flex;
