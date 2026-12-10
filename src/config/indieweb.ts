@@ -44,6 +44,34 @@ export interface IndieWebConfig {
   myBadge?: Badge88x31 | null;
 }
 
+export interface GuestbookConfig {
+  tag: string;
+  ownerPubkeyHex: string;
+  relays: readonly string[];
+  limits: {
+    maxNameLength: number;
+    maxSigLength: number;
+    maxContentLength: number;
+  };
+}
+
+export const GUESTBOOK_CONFIG: GuestbookConfig = {
+  tag: "bagi-guestbook-v1",
+  // Substitua pela sua pubkey hex (64 chars) após gerar o par de chaves local
+  ownerPubkeyHex: "",
+  relays: [
+    "wss://relay.damus.io",
+    "wss://nos.lol",
+    "wss://relay.snort.social",
+    "wss://relay.primal.net",
+  ],
+  limits: {
+    maxNameLength: 40,
+    maxSigLength: 140,
+    maxContentLength: 500,
+  },
+};
+
 export const indieweb: IndieWebConfig = {
   siteUrl: "https://bagi-sh.github.io",
   author: {
