@@ -10,16 +10,22 @@
     "build:fast": "astro build",
     "build:fresh": "FORCE_REFRESH_DOCS=1 astro check && FORCE_REFRESH_DOCS=1 astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "gb:reply": "tsx scripts/reply-guestbook.ts",
+    "gb:sync": "tsx scripts/sync-guestbook.ts"
   },
   "dependencies": {
     "@types/marked": "^5.0.2",
     "astro": "^4.16.18",
-    "marked": "^18.3.0"
+    "marked": "^18.3.0",
+    "nostr-tools": "^2.26.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@types/node": "^26.6.10",
-    "typescript": "^5.7.2"
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.2",
+    "ws": "^8.23.2"
   }
 }
