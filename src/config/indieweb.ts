@@ -119,6 +119,12 @@ export const indieweb: IndieWebConfig = {
       title: "i use OpenSuse btw",
     },
     {
+      src: "/badges/neovim.png",
+      alt: "neovim",
+      href: "https://neovim.io",
+      title: "i use neovim btw",
+    },
+    {
       src: "/badges/transnow2.gif",
       alt: "",
       href: "",
