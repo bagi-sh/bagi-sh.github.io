@@ -1,0 +1,719 @@
+---
+import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
+import type { Lang } from '../../i18n/ui';
+import { useTranslations } from '../../i18n/ui';
+import rawSnapshot from '../../data/guestbook.json';
+import rawBlocked from '../../data/blocked-events.json';
+import type {
+  BlockedEventsData,
+  GuestbookEntry,
+  GuestbookSnapshot,
+} from '../../lib/nostr/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isPt = lang === 'pt';
+const t = useTranslations(lang);
+
+const snapshot = rawSnapshot as GuestbookSnapshot;
+const initialEntries: GuestbookEntry[] = Array.isArray(snapshot?.entries)
+  ? snapshot.entries
+  : [];
+const lastSyncedAt = Number(snapshot?.lastSyncedAt) || 0;
+const blockedIds = ((rawBlocked as BlockedEventsData)?.blockedIds ?? []) as string[];
+
+const pageTitle = isPt ? 'Shoutwall | Bagi-sh' : 'Shoutwall | Bagi-sh';
+const pageDesc = isPt
+  ? 'Mural de recados e guestbook descentralizado via Nostr.'
+  : 'Decentralized guestbook and shoutwall powered by Nostr.';
+---
+
+<LayoutGlobal title={pageTitle} description={pageDesc} lang={lang}>
+  <div
+    class="shoutwall-shell"
+    id="shoutwall-root"
+    data-lang={lang}
+    data-last-synced={lastSyncedAt}
+    data-blocked={JSON.stringify(blockedIds)}
+  >
+    <header class="shoutwall-top">
+      <h1 class="panel-heading shoutwall-title">// shoutwall</h1>
+      <button
+        type="button"
+        class="tui-btn shoutwall-compose-btn"
+        id="shoutwall-toggle-form"
+        aria-expanded="false"
+        aria-controls="shoutwall-form-panel"
+      >
+        {isPt ? 'escreva uma mensagem' : 'write a message'}
+      </button>
+    </header>
+
+    <section class="tui-panel shoutwall-intro">
+      <p>
+        {isPt
+          ? 'deixe sua mensagem aqui para mim. use o campo de assinatura pra colocar seu site, o link da sua badge ou uma frase legal/apelido'
+          : 'leave your message here for me. use the signature field to add your website, your 88x31 badge link, or a cool phrase/nickname'}
+      </p>
+    </section>
+
+    <section
+      class="tui-panel shoutwall-form-panel"
+      id="shoutwall-form-panel"
+      hidden
+    >
+      <form id="guestbook-form" class="sw-form">
+        <input
+          type="text"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          style="display:none"
+          aria-hidden="true"
+        />
+
+        <div class="sw-form-row">
+          <label class="sw-field">
+            <span>{isPt ? 'Nome (opcional)' : 'Name (optional)'}</span>
+            <input
+              type="text"
+              name="nome"
+              maxlength="40"
+              placeholder={t('guestbook.anonymous')}
+            />
+          </label>
+
+          <label class="sw-field">
+            <span>
+              {isPt
+                ? 'Assinatura (frase, site ou badge 88x31)'
+                : 'Signature (phrase, site, or 88x31 badge)'}
+            </span>
+            <input
+              type="text"
+              id="sig-input"
+              name="assinatura"
+              maxlength="140"
+              placeholder={isPt
+                ? 'morcego diurno ou seusite.neocities.org/88x31.png'
+                : 'night owl or yoursite.neocities.org/88x31.png'}
+            />
+          </label>
+        </div>
+
+        <label id="badge-toggle-wrapper" class="sw-badge-toggle" hidden>
+          <input type="checkbox" id="is-badge-checkbox" />
+          <span>
+            {isPt ? 'É uma badge? (apontar para ' : 'Is this a badge? (links to '}
+            <code id="badge-origin-preview"></code>)
+          </span>
+        </label>
+
+        <label class="sw-field">
+          <span>{isPt ? 'Mensagem' : 'Message'}</span>
+          <textarea
+            name="conteudo"
+            required
+            maxlength="500"
+            rows="4"
+            placeholder={isPt
+              ? 'escreva seu recado aqui...'
+              : 'write your message here...'}
+          ></textarea>
+        </label>
+
+        <div class="sw-form-actions">
+          <span class="sw-form-status" id="sw-form-status" aria-live="polite"></span>
+          <button type="submit" class="tui-btn sw-submit-btn" id="sw-submit-btn">
+            {isPt ? '[assinar]' : '[sign]'}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <div class="shoutwall-status-bar">
+      <span id="sw-sync-status" class="sw-sync-status">
+        {t('guestbook.syncing')}
+      </span>
+    </div>
+
+    <section class="shoutwall-masonry" id="shoutwall-masonry">
+      {initialEntries.length === 0 ? (
+        <p class="tui-panel shoutwall-empty" id="shoutwall-empty">
+          {isPt
+            ? 'nenhuma mensagem ainda. seja o primeiro a assinar!'
+            : 'no messages yet. be the first to sign!'}
+        </p>
+      ) : (
+        initialEntries.map((entry) => (
+          <div class="sw-thread" data-entry-id={entry.id}>
+            <article class="tui-panel sw-card">
+              <header class="sw-card-head">
+                <span class="sw-author">{entry.name}:</span>
+                {entry.sig && entry.sigType === 'badge' && (
+                  <span
+                    class="sw-sig-slot"
+                    data-sig={entry.sig}
+                    data-sig-type={entry.sigType}
+                  />
+                )}
+              </header>
+
+              {entry.sig && entry.sigType !== 'badge' && (
+                <div
+                  class="sw-sig-line sw-sig-slot"
+                  data-sig={entry.sig}
+                  data-sig-type={entry.sigType}
+                />
+              )}
+
+              <div class="sw-msg-box">
+                <p class="sw-msg-text">{entry.content}</p>
+              </div>
+
+              <footer class="sw-card-foot">
+                <time
+                  class="sw-rel-time"
+                  data-ts={entry.pubDate}
+                  data-prefix={isPt ? 'publicado' : 'published'}
+                >
+                  {new Date(entry.pubDate * 1000).toLocaleDateString(
+                    isPt ? 'pt-BR' : 'en-US',
+                  )}
+                </time>
+              </footer>
+            </article>
+
+            {entry.reply && (
+              <article class="tui-panel sw-reply-card" data-reply-id={entry.reply.id}>
+                <header class="sw-card-head">
+                  <span class="sw-reply-author">
+                    {isPt
+                      ? `${t('guestbook.ownerLabel')} respondeu:`
+                      : `${t('guestbook.ownerLabel')} replied:`}
+                  </span>
+                </header>
+
+                <div class="sw-msg-box">
+                  <p class="sw-msg-text">{entry.reply.content}</p>
+                </div>
+
+                <footer class="sw-card-foot">
+                  <time
+                    class="sw-rel-time"
+                    data-ts={entry.reply.pubDate}
+                    data-prefix={isPt ? 'respondido' : 'replied'}
+                  >
+                    {new Date(entry.reply.pubDate * 1000).toLocaleDateString(
+                      isPt ? 'pt-BR' : 'en-US',
+                    )}
+                  </time>
+                </footer>
+              </article>
+            )}
+          </div>
+        ))
+      )}
+    </section>
+  </div>
+</LayoutGlobal>
+
+<script>
+  import { useTranslations, type Lang } from '../../i18n/ui';
+  import { fetchDeltaSince, publishGuestbookEntry } from '../../lib/nostr/client';
+  import { initGuestbookForm } from '../../lib/nostr/form';
+  import { buildSignatureElement } from '../../lib/nostr/signature-renderer';
+  import type { GuestbookEntry, GuestbookReply } from '../../lib/nostr/types';
+
+  const root = document.getElementById('shoutwall-root');
+
+  if (root) {
+    const lang: Lang = root.dataset.lang === 'en' ? 'en' : 'pt';
+    const isPt = lang === 'pt';
+    const t = useTranslations(lang);
+    const lastSyncedAt = Number(root.dataset.lastSynced) || 0;
+
+    let blockedIds: string[] = [];
+    try {
+      const parsed = JSON.parse(root.dataset.blocked || '[]');
+      if (Array.isArray(parsed)) blockedIds = parsed;
+    } catch {
+      blockedIds = [];
+    }
+
+    const toggleBtn = document.getElementById('shoutwall-toggle-form');
+    const formPanel = document.getElementById('shoutwall-form-panel');
+    const form = document.getElementById('guestbook-form') as HTMLFormElement | null;
+    const sigInput = document.getElementById('sig-input') as HTMLInputElement | null;
+    const badgeWrapper = document.getElementById('badge-toggle-wrapper');
+    const badgeCheckbox = document.getElementById(
+      'is-badge-checkbox',
+    ) as HTMLInputElement | null;
+    const originPreview = document.getElementById('badge-origin-preview');
+    const formStatus = document.getElementById('sw-form-status');
+    const submitBtn = document.getElementById('sw-submit-btn') as HTMLButtonElement | null;
+    const syncStatus = document.getElementById('sw-sync-status');
+    const masonry = document.getElementById('shoutwall-masonry');
+
+    // Formata tempo relativo ("publicado há 2 dias" / "published 2 days ago")
+    const rtf = new Intl.RelativeTimeFormat(isPt ? 'pt-BR' : 'en-US', {
+      numeric: 'auto',
+    });
+
+    function formatRelative(unixSec: number, prefix: string): string {
+      const diffSec = Math.round(unixSec - Date.now() / 1000);
+      const abs = Math.abs(diffSec);
+
+      let rel: string;
+      if (abs < 60) rel = rtf.format(diffSec, 'second');
+      else if (abs < 3600) rel = rtf.format(Math.round(diffSec / 60), 'minute');
+      else if (abs < 86400) rel = rtf.format(Math.round(diffSec / 3600), 'hour');
+      else if (abs < 2592000) rel = rtf.format(Math.round(diffSec / 86400), 'day');
+      else if (abs < 31536000) rel = rtf.format(Math.round(diffSec / 2592000), 'month');
+      else rel = rtf.format(Math.round(diffSec / 31536000), 'year');
+
+      return `${prefix} ${rel}`;
+    }
+
+    function hydrateStaticSlots() {
+      document.querySelectorAll<HTMLElement>('.sw-sig-slot').forEach((slot) => {
+        const rawSig = slot.dataset.sig || '';
+        const sigType = slot.dataset.sigType || 'text';
+        slot.replaceChildren(buildSignatureElement(rawSig, sigType, lang));
+      });
+
+      document.querySelectorAll<HTMLElement>('.sw-rel-time').forEach((el) => {
+        const ts = Number(el.dataset.ts);
+        const prefix = el.dataset.prefix || '';
+        if (ts) el.textContent = formatRelative(ts, prefix);
+      });
+    }
+
+    function buildReplyCard(reply: GuestbookReply): HTMLElement {
+      const card = document.createElement('article');
+      card.className = 'tui-panel sw-reply-card';
+      card.dataset.replyId = reply.id;
+
+      const head = document.createElement('header');
+      head.className = 'sw-card-head';
+      const author = document.createElement('span');
+      author.className = 'sw-reply-author';
+      author.textContent = isPt
+        ? `${t('guestbook.ownerLabel')} respondeu:`
+        : `${t('guestbook.ownerLabel')} replied:`;
+      head.appendChild(author);
+
+      const msgBox = document.createElement('div');
+      msgBox.className = 'sw-msg-box';
+      const msgText = document.createElement('p');
+      msgText.className = 'sw-msg-text';
+      msgText.textContent = reply.content;
+      msgBox.appendChild(msgText);
+
+      const foot = document.createElement('footer');
+      foot.className = 'sw-card-foot';
+      const timeEl = document.createElement('time');
+      timeEl.className = 'sw-rel-time';
+      timeEl.textContent = formatRelative(
+        reply.pubDate,
+        isPt ? 'respondido' : 'replied',
+      );
+      foot.appendChild(timeEl);
+
+      card.append(head, msgBox, foot);
+      return card;
+    }
+
+    function buildThreadElement(entry: GuestbookEntry): HTMLElement {
+      const thread = document.createElement('div');
+      thread.className = 'sw-thread';
+      thread.dataset.entryId = entry.id;
+
+      const card = document.createElement('article');
+      card.className = 'tui-panel sw-card';
+
+      const head = document.createElement('header');
+      head.className = 'sw-card-head';
+
+      const author = document.createElement('span');
+      author.className = 'sw-author';
+      author.textContent = `${entry.name}:`;
+      head.appendChild(author);
+
+      if (entry.sig && entry.sigType === 'badge') {
+        head.appendChild(buildSignatureElement(entry.sig, entry.sigType, lang));
+      }
+      card.appendChild(head);
+
+      if (entry.sig && entry.sigType !== 'badge') {
+        const sigLine = document.createElement('div');
+        sigLine.className = 'sw-sig-line';
+        sigLine.appendChild(buildSignatureElement(entry.sig, entry.sigType, lang));
+        card.appendChild(sigLine);
+      }
+
+      const msgBox = document.createElement('div');
+      msgBox.className = 'sw-msg-box';
+      const msgText = document.createElement('p');
+      msgText.className = 'sw-msg-text';
+      msgText.textContent = entry.content;
+      msgBox.appendChild(msgText);
+      card.appendChild(msgBox);
+
+      const foot = document.createElement('footer');
+      foot.className = 'sw-card-foot';
+      const timeEl = document.createElement('time');
+      timeEl.className = 'sw-rel-time';
+      timeEl.textContent = formatRelative(
+        entry.pubDate,
+        isPt ? 'publicado' : 'published',
+      );
+      foot.appendChild(timeEl);
+      card.appendChild(foot);
+
+      thread.appendChild(card);
+
+      if (entry.reply) {
+        thread.appendChild(buildReplyCard(entry.reply));
+      }
+
+      return thread;
+    }
+
+    hydrateStaticSlots();
+
+    if (toggleBtn && formPanel) {
+      toggleBtn.addEventListener('click', () => {
+        const nextHidden = !formPanel.hidden;
+        formPanel.hidden = nextHidden;
+        toggleBtn.setAttribute('aria-expanded', String(!nextHidden));
+      });
+    }
+
+    if (sigInput && badgeWrapper && badgeCheckbox && originPreview) {
+      initGuestbookForm({
+        sigInput,
+        badgeWrapper,
+        badgeCheckbox,
+        originPreview,
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const honeypot = String(data.get('website') || '');
+        const nome = String(data.get('nome') || '');
+        const assinatura = String(data.get('assinatura') || '');
+        const conteudo = String(data.get('conteudo') || '');
+        const isBadge = Boolean(badgeCheckbox?.checked);
+
+        if (submitBtn) submitBtn.disabled = true;
+        if (formStatus) formStatus.textContent = t('guestbook.sending');
+
+        try {
+          const created = await publishGuestbookEntry({
+            honeypot,
+            nome,
+            assinatura,
+            isBadge,
+            conteudo,
+            lang,
+          });
+
+          if (created && masonry) {
+            document.getElementById('shoutwall-empty')?.remove();
+            masonry.prepend(buildThreadElement(created));
+          }
+
+          form.reset();
+          if (badgeWrapper) badgeWrapper.hidden = true;
+          if (formStatus) formStatus.textContent = t('guestbook.sent');
+          if (formPanel && toggleBtn) {
+            setTimeout(() => {
+              formPanel.hidden = true;
+              toggleBtn.setAttribute('aria-expanded', 'false');
+              if (formStatus) formStatus.textContent = '';
+            }, 1200);
+          }
+        } catch (err) {
+          if (formStatus) {
+            formStatus.textContent =
+              err instanceof Error ? err.message : t('guestbook.errPublishFailed');
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
+    // Delta em runtime (novas mensagens + respostas do dono a mensagens antigas)
+    fetchDeltaSince({
+      sinceTimestamp: lastSyncedAt > 0 ? lastSyncedAt + 1 : 0,
+      blockedIds,
+      lang,
+    })
+      .then(({ entries, repliesForStaticEntries }) => {
+        if (masonry) {
+          for (let i = entries.length - 1; i >= 0; i--) {
+            const entry = entries[i];
+            if (!masonry.querySelector(`[data-entry-id="${entry.id}"]`)) {
+              document.getElementById('shoutwall-empty')?.remove();
+              masonry.prepend(buildThreadElement(entry));
+            }
+          }
+
+          repliesForStaticEntries.forEach((reply, targetId) => {
+            const thread = masonry.querySelector<HTMLElement>(
+              `[data-entry-id="${targetId}"]`,
+            );
+            if (thread && !thread.querySelector('.sw-reply-card')) {
+              thread.appendChild(buildReplyCard(reply));
+            }
+          });
+        }
+        if (syncStatus) syncStatus.textContent = t('guestbook.synced');
+      })
+      .catch(() => {
+        if (syncStatus) {
+          syncStatus.textContent = isPt ? 'cache local' : 'cached';
+        }
+      });
+  }
+</script>
+
+<style>
+  .shoutwall-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .shoutwall-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .shoutwall-title {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+
+  .tui-btn {
+    background: var(--bg-deep, #05060a);
+    color: var(--text-main, #c8d0e0);
+    border: 1px solid var(--border-color, #2d3954);
+    padding: 0.45rem 0.9rem;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tui-btn:hover:not(:disabled) {
+    border-color: var(--accent-color, #4d9eff);
+    color: var(--accent-color, #4d9eff);
+  }
+
+  .tui-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .shoutwall-intro p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-main, #c8d0e0);
+  }
+
+  .sw-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .sw-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 0.85rem;
+  }
+
+  .sw-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--text-muted, #6e7a94);
+  }
+
+  .sw-field input,
+  .sw-field textarea {
+    background: var(--bg-deep, #05060a);
+    color: var(--text-main, #c8d0e0);
+    border: 1px solid var(--border-color, #2d3954);
+    padding: 0.5rem 0.65rem;
+    font: inherit;
+    font-size: 0.86rem;
+    resize: vertical;
+  }
+
+  .sw-field input:focus,
+  .sw-field textarea:focus {
+    outline: none;
+    border-color: var(--accent-color, #4d9eff);
+  }
+
+  .sw-badge-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--text-main, #c8d0e0);
+  }
+
+  .sw-badge-toggle code {
+    color: var(--accent-color, #4d9eff);
+  }
+
+  .sw-form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .sw-form-status {
+    font-size: 0.8rem;
+    color: var(--accent-color, #4d9eff);
+  }
+
+  .shoutwall-status-bar {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .sw-sync-status {
+    font-size: 0.74rem;
+    color: var(--text-muted, #6e7a94);
+  }
+
+  .shoutwall-masonry {
+    column-count: 2;
+    column-gap: 1.25rem;
+  }
+
+  .shoutwall-empty {
+    column-span: all;
+    text-align: center;
+    color: var(--text-muted, #6e7a94);
+    margin: 0;
+  }
+
+  .shoutwall-masonry :global(.sw-thread) {
+    break-inside: avoid;
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .shoutwall-masonry :global(.sw-card),
+  .shoutwall-masonry :global(.sw-reply-card) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .shoutwall-masonry :global(.sw-reply-card) {
+    border-color: var(--accent-color, #4d9eff);
+  }
+
+  .shoutwall-masonry :global(.sw-card-head) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 24px;
+  }
+
+  .shoutwall-masonry :global(.sw-author) {
+    color: var(--text-main, #c8d0e0);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .shoutwall-masonry :global(.sw-reply-author) {
+    color: var(--accent-color, #4d9eff);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .shoutwall-masonry :global(.gb-badge-88x31) {
+    display: block;
+    width: 88px;
+    height: 31px;
+    image-rendering: pixelated;
+    border: 1px solid var(--border-color, #2d3954);
+  }
+
+  .shoutwall-masonry :global(.sw-sig-line) {
+    font-size: 0.8rem;
+    color: var(--text-muted, #6e7a94);
+    word-break: break-word;
+  }
+
+  .shoutwall-masonry :global(.sw-sig-line a) {
+    color: var(--accent-color, #4d9eff);
+    text-decoration: none;
+  }
+
+  .shoutwall-masonry :global(.sw-sig-line a:hover) {
+    text-decoration: underline;
+  }
+
+  .shoutwall-masonry :global(.sw-msg-box) {
+    border: 1px solid var(--border-color, #2d3954);
+    background: var(--bg-deep, #05060a);
+    padding: 0.65rem 0.75rem;
+  }
+
+  .shoutwall-masonry :global(.sw-msg-text) {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--text-main, #c8d0e0);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .shoutwall-masonry :global(.sw-card-foot) {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .shoutwall-masonry :global(.sw-rel-time) {
+    font-size: 0.74rem;
+    color: var(--text-muted, #6e7a94);
+  }
+
+  @media (max-width: 768px) {
+    .sw-form-row {
+      grid-template-columns: 1fr;
+    }
+
+    .shoutwall-masonry {
+      column-count: 1;
+    }
+  }
+</style>
