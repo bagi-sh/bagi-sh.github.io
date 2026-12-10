@@ -58,7 +58,8 @@ export interface GuestbookConfig {
 export const GUESTBOOK_CONFIG: GuestbookConfig = {
   tag: "bagi-guestbook-v1",
   // Substitua pela sua pubkey hex (64 chars) após gerar o par de chaves local
-  ownerPubkeyHex: "",
+  ownerPubkeyHex:
+    "126146d962eb4687a471ada45f08fa2f0ced6a57dbe07826f2e9ad0d1cee35c1",
   relays: [
     "wss://relay.damus.io",
     "wss://nos.lol",
