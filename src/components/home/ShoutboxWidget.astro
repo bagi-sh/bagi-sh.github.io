@@ -299,18 +299,19 @@ const shoutwallHref = `/${lang}/shoutwall`;
     flex: 1;
     border: 1px solid var(--border-color, #2d3954);
     background: var(--bg-deep, #05060a);
-    padding: 0.55rem 0.65rem;
+    padding: 0.75rem 0.85rem;
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .shoutbox-widget :global(.shoutbox-msg-text) {
     margin: 0;
-    font-size: 0.82rem;
-    line-height: 1.4;
+    font-size: 0.94rem;
+    line-height: 1.55;
     color: var(--text-main, #c8d0e0);
     display: -webkit-box;
-    -webkit-line-clamp: 4;
+    -webkit-line-clamp: 9;
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
