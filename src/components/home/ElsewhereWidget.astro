@@ -67,14 +67,33 @@ const badgeHtmlSnippet = myBadge
       <div class="mention-content">
         <div class="mention-left">
           {myBadge && (
-            <div class="my-badge-wrap">
-              <img
-                src={myBadge.src}
-                alt={myBadge.alt}
-                width="88"
-                height="31"
-                class="badge-88x31"
-              />
+              <div class="my-badge-wrap">
+                {myBadge.href ? (
+                  <a
+                    href={myBadge.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={myBadge.title || myBadge.alt}
+                  >
+                    <img
+                      src={myBadge.src}
+                      alt={myBadge.alt}
+                      title={myBadge.title || myBadge.alt}
+                      width="88"
+                      height="31"
+                      class="badge-88x31"
+                    />
+                  </a>
+                ) : (
+                  <img
+                    src={myBadge.src}
+                    alt={myBadge.alt}
+                    title={myBadge.title || myBadge.alt}
+                    width="88"
+                    height="31"
+                    class="badge-88x31"
+                  />
+                )}
             </div>
           )}
 

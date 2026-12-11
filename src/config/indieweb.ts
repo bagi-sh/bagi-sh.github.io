@@ -168,5 +168,10 @@ export const indieweb: IndieWebConfig = {
     // },
   ],
   neighbours: [],
-  myBadge: null,
+  myBadge: {
+    src: "/badge88x31.gif",
+    alt: "bagi-sh",
+    href: "https://eae.wtf/ctrlvh",
+    title: "maded by ctrlvh",
+  },
 };
