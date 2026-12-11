@@ -17,20 +17,20 @@ export const ui = {
     "blog.metaTitle": "Blog | Bagi-sh",
     "blog.totalPosts": "posts",
     "blog.totalCats": "categorias",
-    "blog.latestPost": "último post",
+    "blog.latestPost": "última atualização",
     "blog.highlightsHeading": "// destaques",
-    "blog.recentHeading": "// publicações recentes",
-    "blog.emptyPosts": "nenhuma publicação encontrada ainda.",
+    "blog.recentHeading": "// atualizações recentes",
+    "blog.emptyPosts": "nenhuma atualização encontrada ainda.",
     "blog.none": "n/a",
     "blog.minRead": "min de leitura",
 
     // Blog Sidebar
     "blog.categoriesHeading": "categorias",
-    "blog.allPosts": "todas / início",
+    "blog.allPosts": "todas as atualizações",
 
     // Blog Category Index
-    "blog.introPrefix": "o que você vai encontrar nessa categoria:",
-    "blog.postsInCat": "posts na categoria",
+    "blog.introPrefix": "o que tem nessa categoria:",
+    "blog.postsInCat": "atualizações na categoria",
     "blog.emptyCat": "nenhuma publicação nesta categoria ainda.",
     "blog.prevPage": "<- anterior",
     "blog.nextPage": "próxima ->",
@@ -51,11 +51,11 @@ export const ui = {
     // Projects Index
     "projects.metaTitle": "Projetos | Bagi-sh",
     "projects.metaDesc":
-      "Projetos open-source por bagi-sh — ferramentas, software de áudio e experimentos.",
+      "Projetos open-source por bagi-sh — ferramentas, softwares e experimentos.",
     "projects.heading": ":: projetos",
     "projects.subtitle":
-      "Software open-source e experimentos. Clique em um projeto para ver o README e visão geral, ou acesse diretamente a documentação.",
-    "projects.overviewBtn": "Visão geral & README",
+      "Software open-source e experimentos. meio vazio né? em breve trago mais coisas!",
+    "projects.overviewBtn": "Visão geral",
     "projects.readBookBtn": "Ler documentação",
 
     // Weekly Stats Widget
@@ -64,11 +64,11 @@ export const ui = {
     "weeklyStats.topTracks": ":: top 3 faixas",
 
     // Last.fm Profile Stats Page (/blog/musics/stats/)
-    "lastfm.metaTitle": "Estatísticas Last.fm | Músicas | Bagi-sh",
-    "lastfm.title": "estatísticas last.fm",
+    "lastfm.metaTitle": "Estatísticas listenbrainz | Músicas | Bagi-sh",
+    "lastfm.title": "estatísticas Musicais",
     "lastfm.subtitle":
-      "Meu histórico de audição em tempo real, álbuns favoritos e artistas mais ouvidos.",
-    "lastfm.totalScrobbles": "scrobbles",
+      "Meu histórico de audição em tempo real, álbuns favoritos e artistas mais ouvidos. ",
+    "lastfm.totalScrobbles": "playcount",
     "lastfm.totalArtists": "artistas",
     "lastfm.period7d": "última semana",
     "lastfm.period1m": "último mês",
@@ -77,30 +77,32 @@ export const ui = {
     "lastfm.topArtists": "// artistas mais ouvidos no período",
     "lastfm.topTracks": "// músicas mais tocadas no período",
     "lastfm.reviewLink": "resenha",
-    "lastfm.scrobbles": "scrobbles",
+    "lastfm.scrobbles": "plays",
     "lastfm.syncLive": "sincronizado",
     "lastfm.syncCached": "cache local",
     "lastfm.syncFetching": "atualizando...",
-    "lastfm.viewStatsBtn": "ver estatísticas do last.fm ->",
-    "lastfm.compareBtn": "> comparar seu gosto com o meu",
+    "lastfm.viewStatsBtn": "ver stats musicais",
+    "lastfm.compareBtn": "comparar seu gosto com o meu",
     "lastfm.compareTitle": ":: comparar gosto musical",
     "lastfm.compareHint":
-      "Escolha sua plataforma e digite seu nick público para cruzar seu Top 50 com o meu.",
+      "Escolha sua plataforma e digite seu nick de um perfil público para cruzar seu Top 50 com o meu.",
     "lastfm.comparePlaceholder": "seu_usuario_listenbrainz",
     "lastfm.comparePlaceholderLb": "seu_usuario_listenbrainz",
     "lastfm.comparePlaceholderLfm": "seu_usuario_lastfm",
-    "lastfm.compareDisclaimer": "isso não é estável com o Last.fm",
+    "lastfm.compareDisclaimer": "essa feature não é estavel com o last.fm",
     "lastfm.compareDisclaimerLink": "entenda o porquê",
     "lastfm.compareSubmit": "[comparar]",
     "lastfm.compareReroll": "[sortear outros matchs]",
     "lastfm.compareClose": "[fechar]",
-    "lastfm.compareLoading": "consultando perfil público no last.fm...",
-    "lastfm.compareHeadline": "seus gostos combinam em",
-    "lastfm.compareErrNotFound": "Usuário não encontrado no Last.fm.",
+    "lastfm.compareLoading": "consultando perfil músical...",
+    "lastfm.compareHeadline": "nossos gostos combinam em",
+    "lastfm.compareErrNotFound": "Usuário não encontrado.",
     "lastfm.compareErrPrivate":
       "Este perfil é privado ou não possui estatísticas públicas.",
     "lastfm.compareErrGeneric":
       "Não foi possível comparar no momento. Tente novamente.",
+
+    // nostr shoutwall (guestbook)
     "guestbook.anonymous": "anônimo",
     "guestbook.badgeAlt": "Badge de",
     "guestbook.errEmptyContent": "Escreva uma mensagem antes de enviar.",
@@ -111,7 +113,10 @@ export const ui = {
     "guestbook.synced": "sincronizado",
     "guestbook.sending": "assinando e enviando...",
     "guestbook.sent": "assinatura publicada!",
+    "guestbook.errModerated":
+      "Sua mensagem contém termos ou links não permitidos no mural.",
   },
+
   en: {
     // Global Navigation & Footer
     "nav.home": "Home",
@@ -122,30 +127,30 @@ export const ui = {
 
     // Blog Home & General
     "blog.metaTitle": "Blog | Bagi-sh",
-    "blog.totalPosts": "posts",
+    "blog.totalPosts": "updates",
     "blog.totalCats": "categories",
-    "blog.latestPost": "latest post",
+    "blog.latestPost": "latest update",
     "blog.highlightsHeading": "// highlights",
-    "blog.recentHeading": "// recent posts",
+    "blog.recentHeading": "// recent updates",
     "blog.emptyPosts": "no posts published yet.",
     "blog.none": "n/a",
     "blog.minRead": "min read",
 
     // Blog Sidebar
     "blog.categoriesHeading": "categories",
-    "blog.allPosts": "all / index",
+    "blog.allPosts": "all updates",
 
     // Blog Category Index
     "blog.introPrefix": "what you will find in this category:",
     "blog.postsInCat": "posts in category",
-    "blog.emptyCat": "no posts in this category yet.",
+    "blog.emptyCat": "no updates in this category yet.",
     "blog.prevPage": "<- prev",
     "blog.nextPage": "next ->",
     "blog.pageInfo": "page",
 
     // Blog Post View
     "blog.published": "published",
-    "blog.updated": "updated",
+    "blog.updated": "edited",
     "blog.mood": "mood",
     "blog.listening": "listening to",
     "blog.context": "context",
@@ -158,12 +163,12 @@ export const ui = {
     // Projects Index
     "projects.metaTitle": "Projects | Bagi-sh",
     "projects.metaDesc":
-      "Open-source projects by bagi-sh — tools, audio software, and experiments.",
+      "Open-source projects by bagi-sh — tools, and experiments.",
     "projects.heading": ":: projects",
     "projects.subtitle":
-      "Open-source software and experiments. Click a project to view its README and overview, or go straight to the documentation book.",
-    "projects.overviewBtn": "Overview & README",
-    "projects.readBookBtn": "Read The Book",
+      "Open-source software and experiments. look's empty right? i will add more things here soon",
+    "projects.overviewBtn": "Overview",
+    "projects.readBookBtn": "Read docs",
 
     // Weekly Stats Widget
     "weeklyStats.topArtists": ":: top 3 artists",
@@ -171,11 +176,11 @@ export const ui = {
     "weeklyStats.topTracks": ":: top 3 tracks",
 
     // Last.fm Profile Stats Page (/blog/musics/stats/)
-    "lastfm.metaTitle": "Last.fm Stats | Musics | Bagi-sh",
-    "lastfm.title": "last.fm statistics",
+    "lastfm.metaTitle": "listenbrainz Stats | Musics | Bagi-sh",
+    "lastfm.title": "musical statistics",
     "lastfm.subtitle":
       "My listening history, top albums, and most played artists.",
-    "lastfm.totalScrobbles": "scrobbles",
+    "lastfm.totalScrobbles": "playcount",
     "lastfm.totalArtists": "artists",
     "lastfm.period7d": "last week",
     "lastfm.period1m": "last month",
@@ -184,30 +189,32 @@ export const ui = {
     "lastfm.topArtists": "// top artists in period",
     "lastfm.topTracks": "// top tracks in period",
     "lastfm.reviewLink": "review",
-    "lastfm.scrobbles": "scrobbles",
+    "lastfm.scrobbles": "plays",
     "lastfm.syncLive": "synced",
     "lastfm.syncCached": "cached",
     "lastfm.syncFetching": "fetching...",
-    "lastfm.viewStatsBtn": "view last.fm stats ->",
-    "lastfm.compareBtn": "> compare your taste with mine",
+    "lastfm.viewStatsBtn": "view listenbrainz",
+    "lastfm.compareBtn": "compare your taste with mine",
     "lastfm.compareTitle": ":: compare music taste",
     "lastfm.compareHint":
       "Choose your platform and enter your public username to cross-check your Top 50 with mine.",
     "lastfm.comparePlaceholder": "your_listenbrainz_username",
     "lastfm.comparePlaceholderLb": "your_listenbrainz_username",
     "lastfm.comparePlaceholderLfm": "your_lastfm_username",
-    "lastfm.compareDisclaimer": "this is not stable with Last.fm",
+    "lastfm.compareDisclaimer": "this feature is not stable with Last.fm",
     "lastfm.compareDisclaimerLink": "understand why",
     "lastfm.compareSubmit": "[compare]",
     "lastfm.compareReroll": "[reroll matches]",
     "lastfm.compareClose": "[close]",
     "lastfm.compareLoading": "fetching public last.fm profile...",
     "lastfm.compareHeadline": "your music tastes match by",
-    "lastfm.compareErrNotFound": "Last.fm user not found.",
+    "lastfm.compareErrNotFound": "user not found.",
     "lastfm.compareErrPrivate":
       "This profile is private or has no public listening data.",
     "lastfm.compareErrGeneric":
       "Could not compare right now. Please try again.",
+
+    // nostr guestbook/shoutwall
     "guestbook.anonymous": "anonymous",
     "guestbook.badgeAlt": "Badge from",
     "guestbook.errEmptyContent": "Write a message before submitting.",
@@ -218,6 +225,8 @@ export const ui = {
     "guestbook.synced": "synced",
     "guestbook.sending": "signing and sending...",
     "guestbook.sent": "entry published!",
+    "guestbook.errModerated":
+      "Your message contains terms or links not allowed on the wall.",
   },
 } as const;
 

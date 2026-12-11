@@ -9,6 +9,7 @@ import { GUESTBOOK_CONFIG } from "../../config/indieweb";
 import { useTranslations, type Lang } from "../../i18n/ui";
 import { resolveFormSignature } from "./form";
 import type { GuestbookEntry, GuestbookReply, SigType } from "./types";
+import { hasBlockedContent } from "./moderation.ts";
 
 const OWNER_PUBKEY_REGEX = /^[0-9a-f]{64}$/i;
 
@@ -99,6 +100,15 @@ export function mergeEventsIntoState(
     }
 
     if (!ev.content.trim()) continue;
+    if (
+      hasBlockedContent({
+        name: getTag(ev, "guest_name"),
+        sig: getTag(ev, "guest_sig"),
+        content: ev.content,
+      })
+    ) {
+      continue;
+    }
     if (!entriesMap.has(ev.id)) {
       entriesMap.set(ev.id, eventToEntry(ev, anonymousLabel));
     }
@@ -153,6 +163,15 @@ export async function publishGuestbookEntry(params: {
     params.assinatura,
     params.isBadge,
   );
+  if (
+    hasBlockedContent({
+      name: guestName,
+      sig: sigValue,
+      content,
+    })
+  ) {
+    throw new Error(t("guestbook.errModerated"));
+  }
 
   const tags: string[][] = [
     ["t", GUESTBOOK_CONFIG.tag],
