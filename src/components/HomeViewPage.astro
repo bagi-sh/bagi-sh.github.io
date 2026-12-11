@@ -6,6 +6,7 @@ import SeeAlso from './home/SeeAlso.astro';
 import ElsewhereWidget from './home/ElsewhereWidget.astro';
 import ChangelogWidget from './home/ChangelogWidget.astro';
 import ClimateWidget from './home/ClimateWidget.astro';
+import WeeklyStats from './WeeklyStats.astro';
 import RandomImage from './home/RandomImage.astro';
 import { siteConfig } from '../config/site';
 import { indieweb } from '../config/indieweb';
@@ -121,7 +122,7 @@ this is "Bereguejoson". Dont touch -->
     <ShoutboxWidget lang={lang} />
   </div>
 </div>
-
+<WeeklyStats/>
 </LayoutGlobal>
 
 <style>
