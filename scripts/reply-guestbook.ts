@@ -82,7 +82,7 @@ async function main() {
   const rl = readline.createInterface({ input, output });
 
   try {
-    console.log("Buscando entradas do guestbook nos relays...");
+    console.log("searching guestbook entrys on relays...");
     const events = await pool.querySync(relays, {
       kinds: [1],
       "#t": [GUESTBOOK_CONFIG.tag],
@@ -114,15 +114,15 @@ async function main() {
     entries.sort((a, b) => b.created_at - a.created_at);
 
     if (entries.length === 0) {
-      console.log("Nenhuma mensagem encontrada.");
+      console.log("zero messages found.");
       return;
     }
 
-    console.log("\n--- Mensagens no Guestbook ---");
+    console.log("\n--- Guestbook Messages ---");
     entries.forEach((ev, idx) => {
       const name = getTag(ev, "guest_name") || "anônimo";
       const date = new Date(ev.created_at * 1000).toLocaleString("pt-BR");
-      const status = ownerReplies.has(ev.id) ? "[RESPONDIDA]" : "[PENDENTE]";
+      const status = ownerReplies.has(ev.id) ? "[REPLIED]" : "[PENDING]";
       console.log(
         `\n[${idx + 1}] ${status} ${name} (${date}) — ID: ${ev.id.slice(0, 12)}...`,
       );
@@ -130,27 +130,27 @@ async function main() {
     });
 
     const choiceRaw = await rl.question(
-      "\nNúmero da mensagem para responder (ou Enter para sair): ",
+      "\nMessage number (or enter to exit): ",
     );
     if (!choiceRaw.trim()) return;
 
     const index = Number.parseInt(choiceRaw, 10) - 1;
     const selected = entries[index];
     if (!selected) {
-      console.log("Índice inválido.");
+      console.log("invalid argument.");
       return;
     }
 
     if (ownerReplies.has(selected.id)) {
       const overwrite = await rl.question(
-        "Essa mensagem já tem resposta. Publicar uma nova resposta mesmo assim? (s/N): ",
+        "this message already has a reply, publish a new one anyways? (s/N): ",
       );
       if (overwrite.trim().toLowerCase() !== "s") return;
     }
 
-    const replyText = await rl.question("Sua resposta: ");
+    const replyText = await rl.question("Your reply: ");
     if (!replyText.trim()) {
-      console.log("Resposta vazia cancelada.");
+      console.log("Empty reply cancelled.");
       return;
     }
 
@@ -168,12 +168,12 @@ async function main() {
       secretKey,
     );
 
-    console.log("\nPublicando resposta assinada nos relays...");
+    console.log("\nPublishing replies on relays...");
     const results = await Promise.allSettled(pool.publish(relays, replyEvent));
     const okCount = results.filter((r) => r.status === "fulfilled").length;
 
-    console.log(`Concluído! Aceito por ${okCount}/${relays.length} relays.`);
-    console.log(`Event ID da resposta: ${replyEvent.id}`);
+    console.log(`finished! accepted by ${okCount}/${relays.length} relays.`);
+    console.log(`reply Event ID: ${replyEvent.id}`);
   } finally {
     rl.close();
     pool.close(relays);
@@ -181,6 +181,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("Erro:", err instanceof Error ? err.message : err);
+  console.error("Error:", err instanceof Error ? err.message : err);
   process.exit(1);
 });
