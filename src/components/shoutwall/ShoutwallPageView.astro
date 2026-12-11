@@ -394,11 +394,19 @@ const pageDesc = isPt
     }
 
     if (sigInput && badgeWrapper && badgeCheckbox && originPreview) {
+      const nameInput = form?.querySelector<HTMLInputElement>('input[name="nome"]');
+      const contentInput = form?.querySelector<HTMLTextAreaElement>('textarea[name="conteudo"]');
+
       initGuestbookForm({
         sigInput,
         badgeWrapper,
         badgeCheckbox,
         originPreview,
+        nameInput,
+        contentInput,
+        statusEl: formStatus,
+        submitBtn,
+        moderatedMessage: t('guestbook.errModerated'),
       });
     }
 

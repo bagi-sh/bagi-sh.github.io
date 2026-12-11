@@ -1,3 +1,4 @@
+import { hasBlockedContent } from "./moderation";
 import { inspectSignatureInput } from "./signature-parser";
 import type { SigType } from "./types";
 
@@ -27,14 +28,50 @@ export interface GuestbookFormElements {
   badgeWrapper: HTMLElement;
   badgeCheckbox: HTMLInputElement;
   originPreview: HTMLElement;
+  nameInput?: HTMLInputElement | null;
+  contentInput?: HTMLTextAreaElement | null;
+  statusEl?: HTMLElement | null;
+  submitBtn?: HTMLButtonElement | null;
+  moderatedMessage?: string;
 }
 
 export function initGuestbookForm(elements: GuestbookFormElements): () => void {
-  const { sigInput, badgeWrapper, badgeCheckbox, originPreview } = elements;
+  const {
+    sigInput,
+    badgeWrapper,
+    badgeCheckbox,
+    originPreview,
+    nameInput,
+    contentInput,
+    statusEl,
+    submitBtn,
+    moderatedMessage,
+  } = elements;
+
   let userTouchedCheckbox = false;
 
   const onCheckboxChange = () => {
     userTouchedCheckbox = true;
+  };
+
+  const checkLiveModeration = () => {
+    if (!statusEl || !submitBtn || !moderatedMessage) return;
+
+    const blocked = hasBlockedContent({
+      name: nameInput?.value ?? "",
+      sig: sigInput.value,
+      content: contentInput?.value ?? "",
+    });
+
+    if (blocked) {
+      submitBtn.disabled = true;
+      statusEl.textContent = moderatedMessage;
+      statusEl.dataset.moderated = "true";
+    } else if (statusEl.dataset.moderated === "true") {
+      submitBtn.disabled = false;
+      statusEl.textContent = "";
+      delete statusEl.dataset.moderated;
+    }
   };
 
   const onSigInput = () => {
@@ -45,25 +82,29 @@ export function initGuestbookForm(elements: GuestbookFormElements): () => void {
       badgeCheckbox.checked = false;
       userTouchedCheckbox = false;
       originPreview.textContent = "";
-      return;
+    } else {
+      badgeWrapper.hidden = false;
+      originPreview.textContent = info.safeOriginHref;
+
+      if (!userTouchedCheckbox) {
+        badgeCheckbox.checked = info.looksLikeImage;
+      }
     }
 
-    badgeWrapper.hidden = false;
-    originPreview.textContent = info.safeOriginHref;
-
-    if (!userTouchedCheckbox) {
-      badgeCheckbox.checked = info.looksLikeImage;
-    }
+    checkLiveModeration();
   };
 
   badgeCheckbox.addEventListener("change", onCheckboxChange);
   sigInput.addEventListener("input", onSigInput);
+  nameInput?.addEventListener("input", checkLiveModeration);
+  contentInput?.addEventListener("input", checkLiveModeration);
 
-  // Sincroniza estado inicial caso o navegador restaure o input via bfcache
   onSigInput();
 
   return () => {
     badgeCheckbox.removeEventListener("change", onCheckboxChange);
     sigInput.removeEventListener("input", onSigInput);
+    nameInput?.removeEventListener("input", checkLiveModeration);
+    contentInput?.removeEventListener("input", checkLiveModeration);
   };
 }
