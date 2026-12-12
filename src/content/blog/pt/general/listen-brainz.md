@@ -5,7 +5,10 @@ tldr: "adaptei os componentes do site pra usar o listenbrainz junto com o lastfm
 pubDate: "2026-12-04T22:47:00-03:00"
 category: "general"
 tags: ["esse site", "lastfm", "listenbrainz"]
-context: "na expectativa"
+context: "na esperança"
+externalLinks:
+  - label: "ListenBrainz profile"
+    url: "https://listenbrainz.org/user/bagi-sh/"
 ---
 
 Então, não passou nem 24 horas desde o meu último post xingando o Last.fm e agora eu vejo que talvez eu tava com a mente meio fechada. Eu literalmente nem pensei em alternativas open source pro Last.fm. Acabei de descobrir que existem serviços tipo o Libre.fm e o ListenBrainz, que são tudo que eu queria até agora (dablio demais.
