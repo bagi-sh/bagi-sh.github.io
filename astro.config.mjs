@@ -3,7 +3,9 @@ import { execSync } from "node:child_process";
 
 let gitCommit = "dev";
 try {
-  gitCommit = execSync("git rev-parse --short HEAD", { encoding: "utf-8" }).trim();
+  gitCommit = execSync("git rev-parse --short HEAD", {
+    encoding: "utf-8",
+  }).trim();
 } catch {
   // Fallback when git metadata is unavailable
 }
@@ -35,6 +37,7 @@ export default defineConfig({
         "json",
         "markdown",
         "typescript",
+        "rust",
         "javascript",
         "html",
         "css",
