@@ -2,7 +2,7 @@
 title: "the problem of DAP stats sync"
 description: "a thing that is pissing me off these days"
 pubDate: 2026-11-29
-category: "tech"
+category: "general"
 tags: ["lastfm", "DAP"]
 highlightType: project
 ---

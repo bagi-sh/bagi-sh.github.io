@@ -2,7 +2,7 @@
 title: "o problema de sincronizar os stats do DAP"
 description: "uma coisa que tá me incomodando esses dias"
 pubDate: 2026-11-29
-category: "tech"
+category: "general"
 tags: ["lastfm", "DAP"]
 highlightType: project
 ---
