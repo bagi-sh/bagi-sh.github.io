@@ -20,6 +20,7 @@ import {
   getFeaturedHighlights,
   getBlogPosts,
   getBlogStats,
+  formatPostDate,
 } from '../../lib/blog';
 
 interface Props {
@@ -41,6 +42,14 @@ const [bioEntry, elsewhereEntry, categories, highlights, recentPosts, stats] = a
 
 const bioRendered = bioEntry ? await bioEntry.render() : null;
 const elsewhereRendered = elsewhereEntry ? await elsewhereEntry.render() : null;
+const renderedRecentPosts = await Promise.all(
+  recentPosts.map(async (post) => {
+    const isThought = post.entry.data.category === 'thoughts';
+    const rendered = isThought ? await post.entry.render() : null;
+    return { post, isThought, Content: rendered?.Content ?? null };
+  })
+);
+
 ---
 
 <LayoutGlobal title={t('blog.metaTitle')} lang={lang}>
@@ -140,37 +149,47 @@ const elsewhereRendered = elsewhereEntry ? await elsewhereEntry.render() : null;
           <p class="empty-msg">{t('blog.emptyPosts')}</p>
         ) : (
           <ul class="posts-list h-feed">
-            {recentPosts.map((post) => (
-              <li class="post-list-row h-entry">
-                <div class="post-row-top">
-                  <time datetime={post.entry.data.pubDate.toISOString()} class="post-date dt-published">
-                    {post.entry.data.pubDate.toLocaleDateString(locale)}
-                  </time>
-                  <a href={`/${lang}/blog/${post.entry.data.category}/`} class="post-cat-badge p-category">
-                    /{post.entry.data.category}
-                  </a>
-                  <span class="post-read-time">{post.readingTime}</span>
-                  {post.entry.data.rating !== undefined && (
-                    <span class="post-rating">[{post.entry.data.rating}/10]</span>
-                  )}
+          {renderedRecentPosts.map(({ post, isThought, Content }) => (
+            <li class="post-list-row h-entry" id={post.slug}>
+              <div class="post-row-top">
+                <time datetime={post.entry.data.pubDate.toISOString()} class="post-date dt-published">
+                  {formatPostDate(post.entry.data.pubDate, lang, isThought)}
+                </time>
+                <a href={`/${lang}/blog/${post.entry.data.category}/`} class="post-cat-badge p-category">
+                  /{post.entry.data.category}
+                </a>
+                <span class="post-read-time">{post.readingTime}</span>
+                {post.entry.data.rating !== undefined && (
+                  <span class="post-rating">[{post.entry.data.rating}/10]</span>
+                )}
+              </div>
+
+              {isThought && Content ? (
+                <div class="thought-body reading-measure e-content">
+                  <Content />
                 </div>
-                <h3 class="post-row-title">
-                  <a href={post.url} class="p-name u-url">{post.entry.data.title}</a>
-                </h3>
-                {(post.entry.data.tldr || post.entry.data.description) && (
-                  <p class="post-row-desc p-summary">
-                    {post.entry.data.tldr || post.entry.data.description}
-                  </p>
-                )}
-                {post.entry.data.tags.length > 0 && (
-                  <div class="post-row-tags">
-                    {post.entry.data.tags.map((tag) => (
-                      <span class="tag-chip p-category">#{tag}</span>
-                    ))}
-                  </div>
-                )}
-              </li>
-            ))}
+              ) : (
+                <>
+                  <h3 class="post-row-title">
+                    <a href={post.url} class="p-name u-url">{post.entry.data.title}</a>
+                  </h3>
+                  {(post.entry.data.tldr || post.entry.data.description) && (
+                    <p class="post-row-desc p-summary">
+                      {post.entry.data.tldr || post.entry.data.description}
+                    </p>
+                  )}
+                </>
+              )}
+
+              {post.entry.data.tags.length > 0 && (
+                <div class="post-row-tags">
+                  {post.entry.data.tags.map((tag) => (
+                    <span class="tag-chip p-category">#{tag}</span>
+                  ))}
+                </div>
+              )}
+            </li>
+          ))}
           </ul>
         )}
       </section>

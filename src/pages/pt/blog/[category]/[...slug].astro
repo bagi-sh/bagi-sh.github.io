@@ -3,7 +3,9 @@ import BlogPostView from '../../../../components/blog/BlogPostView.astro';
 import { getBlogPosts, type BlogEntry } from '../../../../lib/blog';
 
 export async function getStaticPaths() {
-  const posts = await getBlogPosts('pt');
+  const posts = await getBlogPosts('pt').filter(
+    (p) => p.entry.data.category !== 'thoughts'
+  );
   return posts.map((p) => ({
     params: {
       category: p.entry.data.category,

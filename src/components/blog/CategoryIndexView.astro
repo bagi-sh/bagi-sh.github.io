@@ -15,6 +15,7 @@ import {
   getBlogPosts,
   getCategories,
   getBlogStats,
+  formatPostDate,
   type EnrichedCategory,
 } from '../../lib/blog';
 
@@ -36,6 +37,13 @@ const [{ Content }, posts, allCategories, stats] = await Promise.all([
 ]);
 
 const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+const renderedPosts = await Promise.all(
+  posts.map(async (post) => {
+    const isThought = post.entry.data.category === 'thoughts';
+    const rendered = isThought ? await post.entry.render() : null;
+    return { post, isThought, Content: rendered?.Content ?? null };
+  })
+);
 ---
 
 <LayoutGlobal title={`${category.entry.data.title} | ${t('blog.metaTitle')}`} lang={lang}>
@@ -87,47 +95,57 @@ const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
         {posts.length === 0 ? (
           <p class="empty-msg">{t('blog.emptyCat')}</p>
         ) : (
-          <ul class="posts-list h-feed" id="paginated-posts-list">
-            {posts.map((post, idx) => {
-              const pageNum = Math.floor(idx / PAGE_SIZE) + 1;
-              return (
-                <li
-                  class="post-list-row h-entry"
-                  data-page={pageNum}
-                  style={pageNum > 1 ? 'display: none;' : undefined}
-                >
-                  <div class="post-row-top">
-                    <time datetime={post.entry.data.pubDate.toISOString()} class="post-date dt-published">
-                      {post.entry.data.pubDate.toLocaleDateString(locale)}
-                    </time>
-                    <span class="post-read-time">{post.readingTime}</span>
-                    {post.entry.data.rating !== undefined && (
-                      <span class="post-rating">[{post.entry.data.rating}/10]</span>
-                    )}
-                    {post.entry.data.mood && (
-                      <span class="post-mood">{t('blog.mood')}: {post.entry.data.mood}</span>
-                    )}
+        <ul class="posts-list h-feed" id="paginated-posts-list">
+          {renderedPosts.map(({ post, isThought, Content }, idx) => {
+            const pageNum = Math.floor(idx / PAGE_SIZE) + 1;
+            return (
+              <li
+                class="post-list-row h-entry"
+                id={post.slug}
+                data-page={pageNum}
+                style={pageNum > 1 ? 'display: none;' : undefined}
+              >
+                <div class="post-row-top">
+                  <time datetime={post.entry.data.pubDate.toISOString()} class="post-date dt-published">
+                    {formatPostDate(post.entry.data.pubDate, lang, isThought)}
+                  </time>
+                  <span class="post-read-time">{post.readingTime}</span>
+                  {post.entry.data.rating !== undefined && (
+                    <span class="post-rating">[{post.entry.data.rating}/10]</span>
+                  )}
+                  {post.entry.data.mood && (
+                    <span class="post-mood">{t('blog.mood')}: {post.entry.data.mood}</span>
+                  )}
+                </div>
+
+                {isThought && Content ? (
+                  <div class="thought-body reading-measure e-content">
+                    <Content />
                   </div>
-                  <h3 class="post-row-title">
-                    <a href={post.url} class="p-name u-url">{post.entry.data.title}</a>
-                  </h3>
-                  {(post.entry.data.tldr || post.entry.data.description) && (
-                    <p class="post-row-desc p-summary">
-                      {post.entry.data.tldr || post.entry.data.description}
-                    </p>
-                  )}
-                  {post.entry.data.tags.length > 0 && (
-                    <div class="post-row-tags">
-                      {post.entry.data.tags.map((tag) => (
-                        <span class="tag-chip p-category">#{tag}</span>
-                      ))}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+                ) : (
+                  <>
+                    <h3 class="post-row-title">
+                      <a href={post.url} class="p-name u-url">{post.entry.data.title}</a>
+                    </h3>
+                    {(post.entry.data.tldr || post.entry.data.description) && (
+                      <p class="post-row-desc p-summary">
+                        {post.entry.data.tldr || post.entry.data.description}
+                      </p>
+                    )}
+                  </>
+                )}
+
+                {post.entry.data.tags.length > 0 && (
+                  <div class="post-row-tags">
+                    {post.entry.data.tags.map((tag) => (
+                      <span class="tag-chip p-category">#{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>      )}
 
         {totalPages > 1 && (
           <div class="pagination-bar" id="pagination-controls" data-total-pages={totalPages}>
