@@ -1,6 +1,14 @@
 {
-  "lastSyncedAt": 1796952440,
+  "lastSyncedAt": 1797029242,
   "entries": [
+    {
+      "id": "46a2e6d41e58f3b9cf5b3eb44380fa12783374af2b599b655d425132539ce3ec",
+      "name": "Bagi",
+      "sig": "https://bagi-sh.github.io/badge88x31.gif",
+      "sigType": "badge",
+      "content": "testing badge exibition",
+      "pubDate": 1797029242
+    },
     {
       "id": "18302713ade353f82f9d3e16bf6dc418ea4bbfd1b5a1da714eadfb600d3e84dc",
       "name": "anônimo",
