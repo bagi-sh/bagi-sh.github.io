@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ProjectEntry } from "../../data/projects";
 import { renderMarkdown } from "../markdown";
+import { getProjectDocsUrl, getProjectUrl } from "../navigation";
 import { loadRawFiles } from "./fetcher";
 import { cleanSegment, compareNames, extractTitle, formatTitle } from "./tree";
 import type { DocItem, DocsTreeNode, ProjectDocs } from "./types";
