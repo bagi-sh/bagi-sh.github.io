@@ -82,7 +82,10 @@ const renderedRecentPosts = await Promise.all(
           <span class="stat-chip">
             <span class="stat-label">{t('blog.totalCats')}:</span> {stats.totalCategories}
           </span>
-          <span class="stat-chip">
+          <span
+            class="stat-chip"
+            title={lang === 'en' && stats.latestPostDate ? 'date format: DD/MM/YYYY' : undefined}
+          >
             <span class="stat-label">{t('blog.latestPost')}:</span>{' '}
             {stats.latestPostDate ? formatNumericDate(stats.latestPostDate) : t('blog.none')}
           </span>

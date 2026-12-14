@@ -181,6 +181,7 @@ const pageDesc = isPt
                   class="sw-rel-time"
                   data-ts={entry.pubDate}
                   data-prefix={isPt ? 'publicado' : 'published'}
+                  title={isPt ? undefined : 'date format: DD/MM/YYYY'}
                 >
                   {formatNumericDate(entry.pubDate * 1000)}
                 </time>
@@ -206,6 +207,7 @@ const pageDesc = isPt
                     class="sw-rel-time"
                     data-ts={entry.reply.pubDate}
                     data-prefix={isPt ? 'respondido' : 'replied'}
+                    title={isPt ? undefined : 'date format: DD/MM/YYYY'}
                   >
                     {formatNumericDate(entry.reply.pubDate * 1000)}
                   </time>

@@ -42,7 +42,11 @@ const updatedDate = pageEntry?.data.updatedDate;
         <h1 class="post-full-title p-name">$ cat ~/now.md</h1>
         {updatedDate && (
           <p class="post-full-subtitle">
-            <time class="dt-updated" datetime={updatedDate.toISOString()}>
+            <time
+              class="dt-updated"
+              datetime={updatedDate.toISOString()}
+              title={lang === 'en' ? 'date format: DD/MM/YYYY' : undefined}
+            >
               {formatNumericDate(updatedDate)}
             </time>
           </p>

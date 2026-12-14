@@ -99,14 +99,22 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? new URL(indieweb.
         <div class="post-meta-grid">
           <span class="meta-cell">
             <span class="meta-key">{t('blog.published')}:</span>{' '}
-            <time class="dt-published" datetime={data.pubDate.toISOString()}>
+            <time
+              class="dt-published"
+              datetime={data.pubDate.toISOString()}
+              title={lang === 'en' ? 'date format: DD/MM/YYYY' : undefined}
+            >
               {formatNumericDate(data.pubDate)}
             </time>
           </span>
           {data.updatedDate && (
             <span class="meta-cell">
               <span class="meta-key">{t('blog.updated')}:</span>{' '}
-              <time class="dt-updated" datetime={data.updatedDate.toISOString()}>
+              <time
+                class="dt-updated"
+                datetime={data.updatedDate.toISOString()}
+                title={lang === 'en' ? 'date format: DD/MM/YYYY' : undefined}
+              >
                 {formatNumericDate(data.updatedDate)}
               </time>
             </span>

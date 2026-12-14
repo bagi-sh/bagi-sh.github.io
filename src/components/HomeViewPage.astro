@@ -83,7 +83,10 @@ const avatarSrc = indieweb.author.avatar || siteConfig.avatar;
         <span class="stat-chip">
           <span class="stat-label">{t('blog.totalPosts')}:</span> {blogStats.totalPosts}
         </span>
-        <span class="stat-chip">
+        <span
+          class="stat-chip"
+          title={lang === 'en' && blogStats.latestPostDate ? 'date format: DD/MM/YYYY' : undefined}
+        >
           <span class="stat-label">{t('blog.latestPost')}:</span>{' '}
           {blogStats.latestPostDate
             ? formatNumericDate(blogStats.latestPostDate)
