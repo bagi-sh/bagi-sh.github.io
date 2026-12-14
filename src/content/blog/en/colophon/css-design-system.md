@@ -1,6 +1,7 @@
 ---
 title: "Centralized CSS & Pragmatic TUI Design System"
 pubDate: 2026-12-14
+category: colophon
 description: "How DESIGN.md tokens in style-vars.css drive domain stylesheets without inline <style> bloat."
 draft: true
 ---

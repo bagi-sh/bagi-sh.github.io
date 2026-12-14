@@ -1,6 +1,7 @@
 ---
 title: "Scrobbles Pipeline: ListenBrainz, 5-Period Cache & Toggles"
 pubDate: 2026-12-14
+category: colophon
 description: "Notes on the ListenBrainz-primary scrobbles architecture, top-50 multi-period caching, and client polling controls."
 draft: true
 ---

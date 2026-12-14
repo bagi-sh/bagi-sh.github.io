@@ -1,6 +1,7 @@
 ---
 title: "Repository Architecture & Modular Docs Engine"
 pubDate: 2026-12-14
+category: colophon
 description: "Technical notes on the reorganized src/ layout, github-docs package decomposition, and static build pipeline."
 draft: true
 ---
