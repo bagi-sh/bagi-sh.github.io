@@ -2,7 +2,7 @@
 title: "Weekly #01 — 13/12"
 pubDate: 2026-12-13T11:20:00-03:00
 # updatedDate: 2026-12-13T00:00:00-03:00
-category: "weekly"
+category: "weekly-updates"
 description: "homebound, coding and yapping"
 tldr: "Basically making features for the website and yapping on discord."
 tags: ["weekly", "discord", "jobless"]

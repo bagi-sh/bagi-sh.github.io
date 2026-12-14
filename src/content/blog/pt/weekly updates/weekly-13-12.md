@@ -2,7 +2,7 @@
 title: "Semanal #01 — 13/12"
 pubDate: 2026-12-13T11:20:00-03:00
 # updatedDate: 2026-12-13T00:00:00-03:00
-category: "weekly"
+category: "weekly-updates"
 description: "preso em casa codando e batendo papo"
 tldr: "fazendo codigo pro site e conversando no discord"
 tags: ["semanal", "discord", "desemprego"]
