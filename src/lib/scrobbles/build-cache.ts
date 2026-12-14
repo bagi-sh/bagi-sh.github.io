@@ -34,13 +34,19 @@ async function resolveArtistImageBuildTime(
   artistName: string,
   fallbackAlbumImg: string,
 ): Promise<string> {
+  const norm = (s: string) =>
+    s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\s]/g, "").trim();
+
   try {
     const url = `https://api.deezer.com/search/artist?q=${encodeURIComponent(artistName)}&limit=1`;
     const res = await fetch(url);
     if (res.ok) {
       const json = await res.json();
-      const pic = json?.data?.[0]?.picture_medium || json?.data?.[0]?.picture;
-      if (pic && typeof pic === "string") return pic;
+      const first = json?.data?.[0];
+      const pic = first?.picture_medium || first?.picture;
+      if (first?.name && pic && typeof pic === "string" && norm(first.name) === norm(artistName)) {
+        return pic;
+      }
     }
   } catch {
     // Fallback below
@@ -246,7 +252,6 @@ export async function getBuildTimeStatsBundle(
         last_year: pLastYear,
         overall: pOverall,
       },
-      tastePool: toCompactTastePool(pOverall),
       tastePools: {
         "7day": toCompactTastePool(p7d),
         "1month": toCompactTastePool(p1m),

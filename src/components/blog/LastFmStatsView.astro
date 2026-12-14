@@ -81,6 +81,12 @@ const lbUsername = import.meta.env.PUBLIC_LISTENBRAINZ_USERNAME || siteConfig.mu
             <button type="button" class="period-filter-btn" data-period="1month">
               {t('lastfm.period1m')}
             </button>
+            <button type="button" class="period-filter-btn" data-period="this_year">
+              {lang === 'pt' ? 'Este Ano' : 'This Year'}
+            </button>
+            <button type="button" class="period-filter-btn" data-period="last_year">
+              {lang === 'pt' ? 'Ano Passado' : 'Last Year'}
+            </button>
             <button type="button" class="period-filter-btn" data-period="overall">
               {t('lastfm.periodAll')}
             </button>
