@@ -1,4 +1,5 @@
 ---
+import { formatNumericDate } from '../../lib/date';
 /**
  * BlogHomeView Component
  * Matches Layout-{lang}-blog-index.png wireframe:
@@ -11,7 +12,7 @@
 import { getEntry } from 'astro:content';
 import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import CategoriesSidebar from './CategoriesSidebar.astro';
-import { getLocale, useTranslations, type Lang } from '../../i18n/ui';
+import { useTranslations, type Lang } from '../../i18n/ui';
 import { siteConfig } from '../../config/site';
 import { indieweb } from '../../config/indieweb';
 import {
@@ -29,7 +30,6 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const locale = getLocale(lang);
 
 const [bioEntry, elsewhereEntry, categories, highlights, recentPosts, stats] = await Promise.all([
   getBlogBio(lang),
@@ -84,7 +84,7 @@ const renderedRecentPosts = await Promise.all(
           </span>
           <span class="stat-chip">
             <span class="stat-label">{t('blog.latestPost')}:</span>{' '}
-            {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : t('blog.none')}
+            {stats.latestPostDate ? formatNumericDate(stats.latestPostDate) : t('blog.none')}
           </span>
           <span class="stat-chip">
             <span class="stat-label">{lang === 'pt' ? 'pronomes' : 'pronouns'}:</span>{' '}

@@ -1,4 +1,5 @@
 ---
+import { formatNumericDate } from '../../lib/date';
 /**
  * BlogPostView Component
  * Matches Layout-{lang}-blog-{categoria}-[...slug].png wireframe:
@@ -9,7 +10,7 @@
  */
 import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import CategoriesSidebar from './CategoriesSidebar.astro';
-import { getLocale, useTranslations, type Lang } from '../../i18n/ui';
+import { useTranslations, type Lang } from '../../i18n/ui';
 import { indieweb } from '../../config/indieweb';
 import {
   getAdjacentPosts,
@@ -26,7 +27,6 @@ interface Props {
 
 const { lang, post, slug } = Astro.props;
 const t = useTranslations(lang);
-const locale = getLocale(lang);
 const data = post.data;
 
 const [{ Content }, adjacent, allCategories] = await Promise.all([
@@ -100,14 +100,14 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? new URL(indieweb.
           <span class="meta-cell">
             <span class="meta-key">{t('blog.published')}:</span>{' '}
             <time class="dt-published" datetime={data.pubDate.toISOString()}>
-              {data.pubDate.toLocaleDateString(locale)}
+              {formatNumericDate(data.pubDate)}
             </time>
           </span>
           {data.updatedDate && (
             <span class="meta-cell">
               <span class="meta-key">{t('blog.updated')}:</span>{' '}
               <time class="dt-updated" datetime={data.updatedDate.toISOString()}>
-                {data.updatedDate.toLocaleDateString(locale)}
+                {formatNumericDate(data.updatedDate)}
               </time>
             </span>
           )}

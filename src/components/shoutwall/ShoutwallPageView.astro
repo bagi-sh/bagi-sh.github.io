@@ -1,4 +1,5 @@
 ---
+import { formatNumericDate } from '../../lib/date';
 import "../../styles/shoutwall.css";
 import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import type { Lang } from '../../i18n/ui';
@@ -181,9 +182,7 @@ const pageDesc = isPt
                   data-ts={entry.pubDate}
                   data-prefix={isPt ? 'publicado' : 'published'}
                 >
-                  {new Date(entry.pubDate * 1000).toLocaleDateString(
-                    isPt ? 'pt-BR' : 'en-US',
-                  )}
+                  {formatNumericDate(entry.pubDate * 1000)}
                 </time>
               </footer>
             </article>
@@ -208,9 +207,7 @@ const pageDesc = isPt
                     data-ts={entry.reply.pubDate}
                     data-prefix={isPt ? 'respondido' : 'replied'}
                   >
-                    {new Date(entry.reply.pubDate * 1000).toLocaleDateString(
-                      isPt ? 'pt-BR' : 'en-US',
-                    )}
+                    {formatNumericDate(entry.reply.pubDate * 1000)}
                   </time>
                 </footer>
               </article>

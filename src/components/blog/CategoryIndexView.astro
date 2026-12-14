@@ -1,4 +1,5 @@
 ---
+import { formatNumericDate } from '../../lib/date';
 /**
  * CategoryIndexView Component
  * Matches Layout-{lang}-blog-{categoria}-index.png wireframe:
@@ -9,7 +10,7 @@
  */
 import LayoutGlobal from '../../layouts/LayoutGlobal.astro';
 import CategoriesSidebar from './CategoriesSidebar.astro';
-import { getLocale, useTranslations, type Lang } from '../../i18n/ui';
+import { useTranslations, type Lang } from '../../i18n/ui';
 import { siteConfig } from '../../config/site';
 import {
   getBlogPosts,
@@ -26,7 +27,6 @@ interface Props {
 
 const { lang, category } = Astro.props;
 const t = useTranslations(lang);
-const locale = getLocale(lang);
 const PAGE_SIZE = 10;
 
 const [{ Content }, posts, allCategories, stats] = await Promise.all([
@@ -78,7 +78,7 @@ const renderedPosts = await Promise.all(
           </span>
           <span class="stat-chip">
             <span class="stat-label">{t('blog.latestPost')}:</span>{' '}
-            {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : t('blog.none')}
+            {stats.latestPostDate ? formatNumericDate(stats.latestPostDate) : t('blog.none')}
           </span>
           {siteConfig.features.scrobblesEnabled && category.id === 'musics' && (
             <a href={`/${lang}/blog/musics/stats/`} class="stat-chip stat-action-link">
