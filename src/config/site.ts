@@ -40,8 +40,8 @@ export const siteConfig: SiteConfig = {
   avatar: "/icons/avatar.png",
   email: "bagi.aq@proton.me",
   features: {
-    scrobblesEnabled: true,
-    listenbrainzEnabled: true,
+    scrobblesEnabled: false,
+    listenbrainzEnabled: false,
     lastfmFallbackEnabled: false,
     clientPollingEnabled: false,
   },
