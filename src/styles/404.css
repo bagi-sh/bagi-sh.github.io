@@ -1,0 +1,90 @@
+
+/* === Extracted from src/pages/404.astro === */
+  /* Page-unique chaos positioning & rotations for 404 */
+  .ascii-main {
+    top: 5%;
+    left: 20%;
+    transform: rotate(-4deg);
+    font-size: 1.2rem;
+    border: var(--border-width) dashed var(--accent-color);
+    padding: var(--space-4);
+    background: var(--bg-deep);
+  }
+
+  .ascii-float-1 {
+    top: 55%;
+    left: 2%;
+    transform: rotate(7deg);
+    color: var(--accent-warn);
+  }
+
+  .ascii-float-2 {
+    top: 12%;
+    right: 5%;
+    transform: rotate(-12deg);
+    color: var(--accent-notice);
+  }
+
+  .gif-1 {
+    top: 35%;
+    right: 15%;
+    transform: rotate(8deg);
+  }
+
+  .gif-2 {
+    top: 60%;
+    left: 35%;
+    transform: rotate(-5deg);
+  }
+
+  .gif-3 {
+    top: 2%;
+    right: 38%;
+    transform: rotate(15deg);
+  }
+
+  .text-1 {
+    top: 38%;
+    left: 5%;
+    transform: rotate(-3deg);
+  }
+
+  .text-1 h1 {
+    font-size: 1.4rem;
+    color: var(--accent-warn);
+    margin: 0;
+  }
+
+  .text-2 {
+    bottom: 5%;
+    left: 15%;
+    transform: rotate(4deg);
+  }
+
+  .text-3 {
+    bottom: 10%;
+    right: 8%;
+    transform: rotate(-6deg);
+  }
+
+  @media (max-width: 600px) {
+    .chaos-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+      position: static;
+      padding: var(--space-4);
+    }
+
+    .ascii-art,
+    .gif-box,
+    .text-block {
+      position: static;
+      transform: none !important;
+      max-width: 100%;
+    }
+
+    .gif-box img {
+      max-width: 100%;
+    }
+  }
