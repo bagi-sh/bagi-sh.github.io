@@ -7,7 +7,7 @@
 @import "./blog.css";
 @import "./docs.css";
 @import "./projects.css";
-@import "./lastfm.css";
+@import "./scrobbles.css";
 @import "./eastereggs.css";
 
 * {
