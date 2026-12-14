@@ -15,7 +15,7 @@ export function buildSignatureElement(
 
   const info = inspectSignatureInput(rawSig);
 
-  // Revalida: qualquer esquema inválido ou tipo não reconhecido vira texto puro
+  // Re-validate: any invalid scheme or unrecognized type falls back to plain text
   if (!info || (claimedType !== "link" && claimedType !== "badge")) {
     container.textContent = rawSig;
     return container;
