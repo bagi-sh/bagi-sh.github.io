@@ -1,16 +1,16 @@
 ---
-title: "Weekly #01 — 13/12"
+title: "Semanal #01 — 13/12"
 pubDate: 2026-12-13T11:20:00-03:00
 # updatedDate: 2026-12-13T00:00:00-03:00
 category: "weekly"
 description: "preso em casa codando e batendo papo"
-tldr: "fazendo codigo pelo site e conversando no discord"
-tags: ["weekly", "discord", "jobless"]
-series: "Weekly Notes"
+tldr: "fazendo codigo pro site e conversando no discord"
+tags: ["semanal", "discord", "desemprego"]
+series: "Notas Semanais"
 seriesOrder: 1
 featured: true
 # coverImage: "/images/blog/weekly.png"
-mood: "apathetic but chill"
+mood: "apatico mas tranquilo"
 kind: "article"
 ---
 
