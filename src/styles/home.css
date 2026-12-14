@@ -69,11 +69,11 @@
     font-size: 0.9rem;
   }
 
-  .home-bio-content :global(p:first-child) {
+  .home-bio-content p:first-child {
     margin-top: 0;
   }
 
-  .home-bio-content :global(p:last-child) {
+  .home-bio-content p:last-child {
     margin-bottom: 0;
   }
 
@@ -397,7 +397,7 @@
     gap: 0.4rem;
   }
 
-  .hourly-grid :global(.hourly-cell) {
+  .hourly-grid .hourly-cell {
     border: 1px dashed var(--border-color, #2d3954);
     padding: 0.35rem 0.4rem;
     display: flex;
@@ -406,17 +406,17 @@
     font-size: 0.75rem;
   }
 
-  .hourly-grid :global(.hourly-time) {
+  .hourly-grid .hourly-time {
     color: var(--text-muted, #6e7a94);
     font-size: 0.7rem;
   }
 
-  .hourly-grid :global(.hourly-temp) {
+  .hourly-grid .hourly-temp {
     color: var(--text-main, #c8d0e0);
     font-size: 0.85rem;
   }
 
-  .hourly-grid :global(.hourly-cond) {
+  .hourly-grid .hourly-cond {
     color: var(--accent-color, #4d9eff);
     font-size: 0.68rem;
     white-space: nowrap;
@@ -433,7 +433,7 @@
     gap: 0.3rem;
   }
 
-  .daily-list :global(.daily-row) {
+  .daily-list .daily-row {
     display: grid;
     grid-template-columns: 3.2rem 1fr auto;
     align-items: center;
@@ -443,17 +443,17 @@
     border-bottom: 1px dashed rgba(45, 57, 84, 0.55);
   }
 
-  .daily-list :global(.daily-row:last-child) {
+  .daily-list .daily-row:last-child {
     border-bottom: none;
     padding-bottom: 0;
   }
 
-  .daily-list :global(.daily-day) {
+  .daily-list .daily-day {
     color: var(--text-main, #c8d0e0);
     text-transform: lowercase;
   }
 
-  .daily-list :global(.daily-cond) {
+  .daily-list .daily-cond {
     color: var(--text-muted, #6e7a94);
     font-size: 0.74rem;
     white-space: nowrap;
@@ -461,12 +461,12 @@
     text-overflow: ellipsis;
   }
 
-  .daily-list :global(.daily-range) {
+  .daily-list .daily-range {
     color: var(--text-muted, #6e7a94);
     font-variant-numeric: tabular-nums;
   }
 
-  .daily-list :global(.daily-range strong) {
+  .daily-list .daily-range strong {
     color: var(--text-main, #c8d0e0);
   }
 
@@ -491,7 +491,7 @@
     min-height: 0;
   }
 
-  .shoutbox-widget :global(.shoutbox-author-row) {
+  .shoutbox-widget .shoutbox-author-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -499,7 +499,7 @@
     min-height: 31px;
   }
 
-  .shoutbox-widget :global(.shoutbox-name) {
+  .shoutbox-widget .shoutbox-name {
     color: var(--text-main, #c8d0e0);
     font-size: 0.92rem;
     overflow: hidden;
@@ -507,11 +507,11 @@
     white-space: nowrap;
   }
 
-  .shoutbox-widget :global(.shoutbox-badge-wrap) {
+  .shoutbox-widget .shoutbox-badge-wrap {
     flex-shrink: 0;
   }
 
-  .shoutbox-widget :global(.gb-badge-88x31) {
+  .shoutbox-widget .gb-badge-88x31 {
     display: block;
     width: 88px;
     height: 31px;
@@ -519,7 +519,7 @@
     border: 1px solid var(--border-color, #2d3954);
   }
 
-  .shoutbox-widget :global(.shoutbox-sig-line) {
+  .shoutbox-widget .shoutbox-sig-line {
     font-size: 0.76rem;
     color: var(--text-muted, #6e7a94);
     overflow: hidden;
@@ -527,16 +527,16 @@
     white-space: nowrap;
   }
 
-  .shoutbox-widget :global(.shoutbox-sig-line a) {
+  .shoutbox-widget .shoutbox-sig-line a {
     color: var(--accent-color, #4d9eff);
     text-decoration: none;
   }
 
-  .shoutbox-widget :global(.shoutbox-sig-line a:hover) {
+  .shoutbox-widget .shoutbox-sig-line a:hover {
     text-decoration: underline;
   }
 
-  .shoutbox-widget :global(.shoutbox-msg-box) {
+  .shoutbox-widget .shoutbox-msg-box {
     flex: 1;
     border: 1px solid var(--border-color, #2d3954);
     background: var(--bg-deep, #05060a);
@@ -546,7 +546,7 @@
     justify-content: center;
   }
 
-  .shoutbox-widget :global(.shoutbox-msg-text) {
+  .shoutbox-widget .shoutbox-msg-text {
     margin: 0;
     font-size: 0.94rem;
     line-height: 1.55;
@@ -559,7 +559,7 @@
     word-break: break-word;
   }
 
-  .shoutbox-widget :global(.shoutbox-state-msg) {
+  .shoutbox-widget .shoutbox-state-msg {
     margin: auto 0;
     font-size: 0.8rem;
     color: var(--text-muted, #6e7a94);
@@ -568,7 +568,7 @@
     border: 1px dashed var(--border-color, #2d3954);
   }
 
-  .shoutbox-widget :global(.shoutbox-error-msg) {
+  .shoutbox-widget .shoutbox-error-msg {
     color: #ff6b6b;
   }
 
