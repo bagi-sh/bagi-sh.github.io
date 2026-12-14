@@ -1,6 +1,5 @@
 import type { ProjectEntry } from "../../data/projects";
 
-
 export interface DocItem {
   rawPath: string; // e.g. "01-getting-started/01-installation.md"
   slug: string; // e.g. "getting-started/installation" (or "" for index.md)
@@ -31,6 +30,7 @@ export interface ProjectDocs {
   flatDocs: DocItem[];
   docsMap: Map<string, DocItem>;
 }
+
 
 export interface RawFile {
   relativePath: string;

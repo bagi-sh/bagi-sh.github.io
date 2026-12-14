@@ -1,154 +1,152 @@
+import fs from "node:fs";
 import path from "node:path";
 import type { ProjectEntry } from "../../data/projects";
 import { renderMarkdown } from "../markdown";
 import { loadRawFiles } from "./fetcher";
-import {
-  cleanSegment,
-  compareNames,
-  extractTitle,
-  formatTitle,
-} from "./tree";
+import { cleanSegment, compareNames, extractTitle, formatTitle } from "./tree";
 import type { DocItem, DocsTreeNode, ProjectDocs } from "./types";
 
 export type { DocItem, DocsTreeNode, ProjectDocs, RawFile } from "./types";
 
+// In-memory cache & promise deduplication across build passes
 const docsCache = new Map<string, ProjectDocs>();
+const inFlightDocs = new Map<string, Promise<ProjectDocs>>();
 
- * Extracts title from markdown content or frontmatter
- */
-function extractTitle(content: string, fallbackName: string): string {
-  // Check YAML frontmatter title
-  const fmMatch = content.match(/^---\s*\n([\s\S]*?)\n---/);
-  if (fmMatch) {
-    const titleLine = fmMatch[1].match(/^title:\s*["']?(.*?)["']?$/m);
-    if (titleLine && titleLine[1].trim()) {
-      return titleLine[1].trim();
-    }
-  }
+const CACHE_DIR = path.resolve(process.cwd(), '.cache/github-docs');
+const CACHE_SCHEMA_VERSION = 2;
 
-  // Check first # Heading
-  const h1Match = content.match(/^#\s+(.+)$/m);
-  if (h1Match) {
-    // Strip markdown formatting if any
-    return h1Match[1].replace(/[*_`]/g, '').trim();
-  }
-
-  return formatTitle(fallbackName);
+interface DiskCachePayload {
+  schemaVersion?: number;
+  sourceSignature: string; // "sha:<commit>" or "local:<maxMtime>"
+  timestamp: number;
+  readmeHtml: string;
+  tree: DocsTreeNode[];
+  flatDocs: DocItem[];
 }
 
-interface RawFile {
-  relativePath: string; // e.g. "01-getting-started/01-installation.md" or "index.md"
-  content: string;
-}
-
-/**
- * Discovers and reads files locally or from GitHub
- */
-async function loadRawFiles(project: ProjectEntry): Promise<{ files: RawFile[]; readme: string }> {
-  const config = project.docs;
-  if (!config) return { files: [], readme: '' };
-
-  const docsPath = config.docsPath || 'docs';
-  const readmeFile = config.readmeFile || 'README.md';
-
-  // 1. Try local filesystem fallback
-  if (config.localPath) {
-    const possibleBases = [
-      path.resolve(config.localPath),
-      path.resolve(process.cwd(), config.localPath),
-      path.resolve('/home/bagi/Projects', config.localPath.replace(/^\.\.\/?/, '')),
-    ];
-
-    for (const baseDir of possibleBases) {
-      const fullDocsPath = path.join(baseDir, docsPath);
-      if (fs.existsSync(fullDocsPath)) {
-        const files: RawFile[] = [];
-
-        function scanDir(currentDir: string, relPrefix = '') {
-          const entries = fs.readdirSync(currentDir, { withFileTypes: true });
-          for (const ent of entries) {
-            const rel = relPrefix ? `${relPrefix}/${ent.name}` : ent.name;
-            const full = path.join(currentDir, ent.name);
-            if (ent.isDirectory()) {
-              scanDir(full, rel);
-            } else if (ent.isFile() && /\.(md|mdx)$/i.test(ent.name)) {
-              const content = fs.readFileSync(full, 'utf-8');
-              files.push({ relativePath: rel, content });
-            }
-          }
-        }
-
-        scanDir(fullDocsPath);
-
-        let readme = '';
-        const fullReadmePath = path.join(baseDir, readmeFile);
-        if (fs.existsSync(fullReadmePath)) {
-          readme = fs.readFileSync(fullReadmePath, 'utf-8');
-        }
-
-        return { files, readme };
-      }
-    }
-  }
-
-  // 2. Fetch from GitHub API and Raw GitHub
-  const repo = config.repo;
-  const branch = config.branch || 'main';
+function getGitHubHeaders(accept = 'application/vnd.github.v3+json'): Record<string, string> {
   const token =
     (typeof process !== 'undefined' && process.env?.GITHUB_TOKEN) ||
     import.meta.env?.GITHUB_TOKEN ||
     '';
 
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github.v3+json',
+    Accept: accept,
     'User-Agent': 'bagi-sh-docs-fetcher',
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
+  return headers;
+}
 
-  try {
-    const treeUrl = `https://api.github.com/repos/${repo}/git/trees/${branch}?recursive=1`;
-    const res = await fetch(treeUrl, { headers });
-    if (!res.ok) {
-      console.warn(`[github-docs] Failed to fetch tree for ${repo}: ${res.statusText}`);
-      return { files: [], readme: '' };
+function findLocalBaseDir(project: ProjectEntry): string | null {
+  const config = project.docs;
+  if (!config?.localPath) return null;
+
+  const docsPath = config.docsPath || 'docs';
+  const possibleBases = [
+    path.resolve(config.localPath),
+    path.resolve(process.cwd(), config.localPath),
+    path.resolve('/home/bagi/Projects', config.localPath.replace(/^\.\.\/?/, '')),
+  ];
+
+  for (const baseDir of possibleBases) {
+    if (fs.existsSync(path.join(baseDir, docsPath))) {
+      return baseDir;
     }
+  }
+  return null;
+}
 
-    const treeData = (await res.json()) as { tree?: Array<{ path: string; type: string }> };
-    const tree = treeData.tree || [];
+function computeLocalSignature(baseDir: string, docsPath: string, readmeFile: string): string {
+  let maxMtime = 0;
 
-    const prefix = docsPath.endsWith('/') ? docsPath : `${docsPath}/`;
-    const docEntries = tree.filter(
-      (item) => item.type === 'blob' && item.path.startsWith(prefix) && /\.(md|mdx)$/i.test(item.path)
-    );
-
-    const files: RawFile[] = await Promise.all(
-      docEntries.map(async (item) => {
-        const rawUrl = `https://raw.githubusercontent.com/${repo}/${branch}/${item.path}`;
-        const rawRes = await fetch(rawUrl, { headers });
-        const content = rawRes.ok ? await rawRes.text() : '';
-        const relativePath = item.path.slice(prefix.length);
-        return { relativePath, content };
-      })
-    );
-
-    let readme = '';
-    const readmeEntry = tree.find((item) => item.path.toLowerCase() === readmeFile.toLowerCase());
-    if (readmeEntry) {
-      const readmeUrl = `https://raw.githubusercontent.com/${repo}/${branch}/${readmeEntry.path}`;
-      const readmeRes = await fetch(readmeUrl, { headers });
-      if (readmeRes.ok) {
-        readme = await readmeRes.text();
+  function scanMtime(dir: string) {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        scanMtime(full);
+      } else if (ent.isFile() && /\.(md|mdx)$/i.test(ent.name)) {
+        const stat = fs.statSync(full);
+        if (stat.mtimeMs > maxMtime) maxMtime = stat.mtimeMs;
       }
     }
+  }
 
-    return { files, readme };
-  } catch (err) {
-    console.error(`[github-docs] Error fetching repository ${repo}:`, err);
-    return { files: [], readme: '' };
+  const fullDocsPath = path.join(baseDir, docsPath);
+  if (fs.existsSync(fullDocsPath)) scanMtime(fullDocsPath);
+
+  const fullReadmePath = path.join(baseDir, readmeFile);
+  if (fs.existsSync(fullReadmePath)) {
+    const stat = fs.statSync(fullReadmePath);
+    if (stat.mtimeMs > maxMtime) maxMtime = stat.mtimeMs;
+  }
+
+  return `local:${Math.floor(maxMtime)}`;
+}
+
+async function fetchLatestCommitSha(repo: string, branch: string): Promise<string | null> {
+  try {
+    const url = `https://api.github.com/repos/${repo}/commits/${branch}`;
+    const res = await fetch(url, {
+      headers: getGitHubHeaders('application/vnd.github.sha'),
+    });
+    if (!res.ok) return null;
+    const sha = (await res.text()).trim();
+    return sha || null;
+  } catch {
+    return null;
   }
 }
+
+function readDiskCacheRaw(project: ProjectEntry): DiskCachePayload | null {
+  try {
+    const cacheFile = path.join(CACHE_DIR, `${project.slug}.json`);
+    if (!fs.existsSync(cacheFile)) return null;
+    const payload = JSON.parse(fs.readFileSync(cacheFile, 'utf-8')) as DiskCachePayload;
+    if (payload.schemaVersion !== CACHE_SCHEMA_VERSION) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function hydrateProjectDocs(project: ProjectEntry, payload: DiskCachePayload): ProjectDocs {
+  const docsMap = new Map<string, DocItem>();
+  for (const item of payload.flatDocs) {
+    docsMap.set(item.slug, item);
+  }
+  return {
+    project,
+    readmeHtml: payload.readmeHtml,
+    tree: payload.tree,
+    flatDocs: payload.flatDocs,
+    docsMap,
+  };
+}
+
+function writeDiskCache(project: ProjectEntry, data: ProjectDocs, sourceSignature: string): void {
+  if (data.flatDocs.length === 0 && !data.readmeHtml) return;
+
+  try {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    const cacheFile = path.join(CACHE_DIR, `${project.slug}.json`);
+    const payload: DiskCachePayload = {
+      schemaVersion: CACHE_SCHEMA_VERSION,
+      sourceSignature,
+      timestamp: Date.now(),
+      readmeHtml: data.readmeHtml,
+      tree: data.tree,
+      flatDocs: data.flatDocs,
+    };
+    fs.writeFileSync(cacheFile, JSON.stringify(payload), 'utf-8');
+  } catch (err) {
+    console.warn(`[github-docs] Unable to write disk cache for ${project.slug}:`, err);
+  }
+}
+
+
 
 /**
  * Builds the hierarchical DocsTree and linearly ordered docs list.

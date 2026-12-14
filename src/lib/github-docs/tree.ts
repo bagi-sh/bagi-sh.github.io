@@ -1,91 +1,91 @@
-const inFlightDocs = new Map<string, Promise<ProjectDocs>>();
-
-const CACHE_DIR = path.resolve(process.cwd(), '.cache/github-docs');
-const CACHE_SCHEMA_VERSION = 2;
-
-interface DiskCachePayload {
-  schemaVersion?: number;
-  sourceSignature: string; // "sha:<commit>" or "local:<maxMtime>"
-  timestamp: number;
-  readmeHtml: string;
-  tree: DocsTreeNode[];
-  flatDocs: DocItem[];
-}
-
-function getGitHubHeaders(accept = 'application/vnd.github.v3+json'): Record<string, string> {
-  const token =
-    (typeof process !== 'undefined' && process.env?.GITHUB_TOKEN) ||
-    import.meta.env?.GITHUB_TOKEN ||
-    '';
-
-  const headers: Record<string, string> = {
-    Accept: accept,
-    'User-Agent': 'bagi-sh-docs-fetcher',
-  };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
+/**
+ * Extracts numeric prefix for natural sorting.
+ * Supports numbers like "01", "01.2", "10", "2"
+ */
+export function parseNumericPrefix(name: string): { numbers: number[]; baseName: string } {
+  const match = name.match(/^(\d+(?:\.\d+)*)[-_.\s]+(.*)$/);
+  if (match) {
+    const numParts = match[1].split('.').map((n) => Number.parseFloat(n));
+    return { numbers: numParts, baseName: match[2] };
   }
-  return headers;
+  return { numbers: [], baseName: name };
 }
 
-function findLocalBaseDir(project: ProjectEntry): string | null {
-  const config = project.docs;
-  if (!config?.localPath) return null;
+/**
+ * Natural comparator comparing segment numbers numerically
+ */
+export function compareNames(a: string, b: string): number {
+  const isIndexA = a.toLowerCase().startsWith('index') || a.toLowerCase().startsWith('readme');
+  const isIndexB = b.toLowerCase().startsWith('index') || b.toLowerCase().startsWith('readme');
+  if (isIndexA && !isIndexB) return -1;
+  if (!isIndexA && isIndexB) return 1;
 
-  const docsPath = config.docsPath || 'docs';
-  const possibleBases = [
-    path.resolve(config.localPath),
-    path.resolve(process.cwd(), config.localPath),
-    path.resolve('/home/bagi/Projects', config.localPath.replace(/^\.\.\/?/, '')),
-  ];
+  const parsedA = parseNumericPrefix(a);
+  const parsedB = parseNumericPrefix(b);
 
-  for (const baseDir of possibleBases) {
-    if (fs.existsSync(path.join(baseDir, docsPath))) {
-      return baseDir;
-    }
-  }
-  return null;
-}
-
-function computeLocalSignature(baseDir: string, docsPath: string, readmeFile: string): string {
-  let maxMtime = 0;
-
-  function scanMtime(dir: string) {
-    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, ent.name);
-      if (ent.isDirectory()) {
-        scanMtime(full);
-      } else if (ent.isFile() && /\.(md|mdx)$/i.test(ent.name)) {
-        const stat = fs.statSync(full);
-        if (stat.mtimeMs > maxMtime) maxMtime = stat.mtimeMs;
+  if (parsedA.numbers.length > 0 && parsedB.numbers.length > 0) {
+    const minLen = Math.min(parsedA.numbers.length, parsedB.numbers.length);
+    for (let i = 0; i < minLen; i++) {
+      if (parsedA.numbers[i] !== parsedB.numbers[i]) {
+        return parsedA.numbers[i] - parsedB.numbers[i];
       }
     }
+    if (parsedA.numbers.length !== parsedB.numbers.length) {
+      return parsedA.numbers.length - parsedB.numbers.length;
+    }
+    return parsedA.baseName.localeCompare(parsedB.baseName);
   }
 
-  const fullDocsPath = path.join(baseDir, docsPath);
-  if (fs.existsSync(fullDocsPath)) scanMtime(fullDocsPath);
+  if (parsedA.numbers.length > 0) return -1;
+  if (parsedB.numbers.length > 0) return 1;
 
-  const fullReadmePath = path.join(baseDir, readmeFile);
-  if (fs.existsSync(fullReadmePath)) {
-    const stat = fs.statSync(fullReadmePath);
-    if (stat.mtimeMs > maxMtime) maxMtime = stat.mtimeMs;
-  }
-
-  return `local:${Math.floor(maxMtime)}`;
+  return a.localeCompare(b);
 }
 
-async function fetchLatestCommitSha(repo: string, branch: string): Promise<string | null> {
-  try {
-    const url = `https://api.github.com/repos/${repo}/commits/${branch}`;
-    const res = await fetch(url, {
-      headers: getGitHubHeaders('application/vnd.github.sha'),
-    });
-    if (!res.ok) return null;
-    const sha = (await res.text()).trim();
-    return sha || null;
-  } catch {
-    return null;
-  }
+/**
+ * Cleans a path segment to create a clean URL slug (e.g. "01-getting-started" -> "getting-started")
+ */
+export function cleanSegment(segment: string): string {
+  const noExt = segment.replace(/\.(md|mdx)$/i, '');
+  const { baseName } = parseNumericPrefix(noExt);
+  return baseName
+    .toLowerCase()
+    .replace(/[^\w-]/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
-function readDiskCacheRaw(project: ProjectEntry): DiskCachePayload | null {
+/**
+ * Generates clean title from folder or file name
+ */
+export function formatTitle(name: string): string {
+  const noExt = name.replace(/\.(md|mdx)$/i, '');
+  const { baseName } = parseNumericPrefix(noExt);
+  return baseName
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .trim();
+}
+
+/**
+ * Extracts title from markdown content or frontmatter
+ */
+export function extractTitle(content: string, fallbackName: string): string {
+  // Check YAML frontmatter title
+  const fmMatch = content.match(/^---\s*\n([\s\S]*?)\n---/);
+  if (fmMatch) {
+    const titleLine = fmMatch[1].match(/^title:\s*["']?(.*?)["']?$/m);
+    if (titleLine && titleLine[1].trim()) {
+      return titleLine[1].trim();
+    }
+  }
+
+  // Check first # Heading
+  const h1Match = content.match(/^#\s+(.+)$/m);
+  if (h1Match) {
+    // Strip markdown formatting if any
+    return h1Match[1].replace(/[*_`]/g, '').trim();
+  }
+
+  return formatTitle(fallbackName);
+}
