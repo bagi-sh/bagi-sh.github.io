@@ -2,7 +2,7 @@
 import LastFmStatsView from '../../../../components/blog/LastFmStatsView.astro';
 import { siteConfig } from '../../../../config/site';
 
-if (!siteConfig.features.lastfmEnabled) {
+if (!siteConfig.features.scrobblesEnabled) {
   return Astro.redirect('/en/blog/musics/');
 }
 ---

@@ -19,7 +19,9 @@ import {
 } from "./listenbrainz";
 import { getBlogPosts } from "../blog";
 
-const CACHE_FILE = path.resolve(process.cwd(), ".cache/lastfm/stats.json");
+import { siteConfig } from "../../config/site";
+
+const CACHE_FILE = path.resolve(process.cwd(), ".cache/scrobbles/stats.json");
 const CACHE_TTL_MS = 30 * 60 * 1000; // 30 min build cache (or offline fallback)
 
 let memoryBundle: LastFmStatsBundle | null = null;
@@ -138,14 +140,19 @@ export async function getBuildTimeStatsBundle(
       disk &&
       !forceRefresh &&
       disk.ageMs < CACHE_TTL_MS &&
-      disk.bundle.tastePool
+      disk.bundle.tastePools
     ) {
       memoryBundle = disk.bundle;
       return disk.bundle;
     }
 
-    const hasLb = Boolean(listenbrainzUsername);
-    const hasLfm = Boolean(username && apiKey);
+    const hasLb = siteConfig.features.listenbrainzEnabled && Boolean(listenbrainzUsername);
+    const hasLfm = siteConfig.features.lastfmFallbackEnabled && Boolean(username && apiKey);
+    const targetLastYear = new Date().getFullYear() - 1;
+    const cachedLastYear =
+      !forceRefresh && disk?.bundle.lastYearCachedFor === targetLastYear
+        ? disk.bundle.periods.last_year
+        : null;
 
     if (!hasLb && !hasLfm) {
       if (disk) {
@@ -160,72 +167,93 @@ export async function getBuildTimeStatsBundle(
     let profile = null;
     let stats7d = null;
     let stats1m = null;
+    let statsThisYear = null;
+    let statsLastYear = cachedLastYear;
     let statsOverall50 = null;
 
     // 1. Primary: ListenBrainz
     if (hasLb) {
-      [profile, stats7d, stats1m, statsOverall50] = await Promise.all([
-        fetchListenBrainzUserInfo(listenbrainzUsername),
-        fetchListenBrainzPeriodStats(
-          listenbrainzUsername,
-          "7day",
-          6,
-          resolveArtistImageBuildTime,
-        ),
-        fetchListenBrainzPeriodStats(
-          listenbrainzUsername,
-          "1month",
-          6,
-          resolveArtistImageBuildTime,
-        ),
-        fetchListenBrainzPeriodStats(listenbrainzUsername, "overall", 50),
-      ]);
+      const [lbProfile, lb7d, lb1m, lbThisYear, lbOverall, lbLastYear] =
+        await Promise.all([
+          fetchListenBrainzUserInfo(listenbrainzUsername),
+          fetchListenBrainzPeriodStats(listenbrainzUsername, "7day", 50, resolveArtistImageBuildTime),
+          fetchListenBrainzPeriodStats(listenbrainzUsername, "1month", 50, resolveArtistImageBuildTime),
+          fetchListenBrainzPeriodStats(listenbrainzUsername, "this_year", 50, resolveArtistImageBuildTime),
+          fetchListenBrainzPeriodStats(listenbrainzUsername, "overall", 50, resolveArtistImageBuildTime),
+          statsLastYear
+            ? Promise.resolve(statsLastYear)
+            : fetchListenBrainzPeriodStats(listenbrainzUsername, "last_year", 50, resolveArtistImageBuildTime),
+        ]);
+      profile = lbProfile;
+      stats7d = lb7d;
+      stats1m = lb1m;
+      statsThisYear = lbThisYear;
+      statsOverall50 = lbOverall;
+      if (!statsLastYear) statsLastYear = lbLastYear;
     }
 
-    // 2. Fallback: Last.fm
+    // 2. Fallback: Last.fm (only when explicitly enabled in siteConfig)
     if ((!profile || !stats7d || !stats1m) && hasLfm) {
-      [profile, stats7d, stats1m, statsOverall50] = await Promise.all([
-        fetchLastFmUserInfo(username, apiKey),
-        fetchLastFmPeriodStats(
-          username,
-          apiKey,
-          "7day",
-          6,
-          resolveArtistImageBuildTime,
-        ),
-        fetchLastFmPeriodStats(
-          username,
-          apiKey,
-          "1month",
-          6,
-          resolveArtistImageBuildTime,
-        ),
-        fetchLastFmPeriodStats(username, apiKey, "overall", 50),
-      ]);
+      const [lfmProfile, lfm7d, lfm1m, lfmThisYear, lfmOverall, lfmLastYear] =
+        await Promise.all([
+          fetchLastFmUserInfo(username, apiKey),
+          fetchLastFmPeriodStats(username, apiKey, "7day", 50, resolveArtistImageBuildTime),
+          fetchLastFmPeriodStats(username, apiKey, "1month", 50, resolveArtistImageBuildTime),
+          fetchLastFmPeriodStats(username, apiKey, "this_year", 50, resolveArtistImageBuildTime),
+          fetchLastFmPeriodStats(username, apiKey, "overall", 50, resolveArtistImageBuildTime),
+          statsLastYear
+            ? Promise.resolve(statsLastYear)
+            : fetchLastFmPeriodStats(username, apiKey, "last_year", 50, resolveArtistImageBuildTime),
+        ]);
+      profile = lfmProfile;
+      stats7d = lfm7d;
+      stats1m = lfm1m;
+      statsThisYear = lfmThisYear;
+      statsOverall50 = lfmOverall;
+      if (!statsLastYear) statsLastYear = lfmLastYear;
     }
 
     if (!profile || !stats7d || !stats1m) {
-      // Offline / API failure fallback to stale disk cache if present
       if (disk) {
-        console.warn(
-          "[lastfm-cache] Network unavailable, using stale disk cache.",
-        );
+        console.warn("[scrobbles-cache] Network unavailable, using stale disk cache.");
         memoryBundle = disk.bundle;
         return disk.bundle;
       }
       return null;
     }
 
+    const emptyPeriod = (period: "7day" | "1month" | "this_year" | "last_year" | "overall"): PeriodStats => ({
+      period,
+      albums: [],
+      artists: [],
+      tracks: [],
+    });
+
+    const p7d = attachReviewLinks(stats7d, reviewMap);
+    const p1m = attachReviewLinks(stats1m, reviewMap);
+    const pThisYear = attachReviewLinks(statsThisYear || emptyPeriod("this_year"), reviewMap);
+    const pLastYear = attachReviewLinks(statsLastYear || emptyPeriod("last_year"), reviewMap);
+    const pOverall = attachReviewLinks(statsOverall50 || emptyPeriod("overall"), reviewMap);
+
     const bundle: LastFmStatsBundle = {
       profile,
       generatedAt: new Date().toISOString(),
+      lastYearCachedFor: statsLastYear ? targetLastYear : disk?.bundle.lastYearCachedFor,
       periods: {
-        "7day": attachReviewLinks(stats7d, reviewMap),
-        "1month": attachReviewLinks(stats1m, reviewMap),
+        "7day": p7d,
+        "1month": p1m,
+        this_year: pThisYear,
+        last_year: pLastYear,
+        overall: pOverall,
       },
-      tastePool: statsOverall50
-        ? toCompactTastePool(statsOverall50)
-        : disk?.bundle.tastePool,
+      tastePool: toCompactTastePool(pOverall),
+      tastePools: {
+        "7day": toCompactTastePool(p7d),
+        "1month": toCompactTastePool(p1m),
+        this_year: toCompactTastePool(pThisYear),
+        last_year: toCompactTastePool(pLastYear),
+        overall: toCompactTastePool(pOverall),
+      },
     };
 
     memoryBundle = bundle;

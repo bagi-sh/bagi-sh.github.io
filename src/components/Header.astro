@@ -51,7 +51,7 @@ const switchedPath = customSwitchedPath || getSwitchLanguageTarget(Astro.url.pat
   <div class="header-container">
     <div class="header-left">
       <a href={`/${lang}/`} class="site-logo"> {siteConfig.name}</a>
-      {siteConfig.features.lastfmEnabled && (
+      {siteConfig.features.scrobblesEnabled && (
         <div
           id="lastfm-widget"
           class="lastfm-container"
@@ -87,7 +87,7 @@ const switchedPath = customSwitchedPath || getSwitchLanguageTarget(Astro.url.pat
 </header>
 
 <script>
-  import { getNowPlaying } from '../lib/lastfm/now-playing';
+  import { getNowPlaying } from '../lib/scrobbles/now-playing';
 
   async function updateWidget(): Promise<void> {
     const container = document.getElementById('lastfm-widget');

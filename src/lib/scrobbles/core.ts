@@ -3,7 +3,7 @@
  * Shared between build-time generator, WeeklyStats widget, and client runtime.
  */
 
-export type StatsPeriod = '7day' | '1month' | 'overall';
+export type StatsPeriod = '7day' | '1month' | 'this_year' | 'last_year' | 'overall';
 
 export interface LastFmAlbumStat {
   rank: number;
@@ -76,13 +76,13 @@ export interface TastePool {
 export interface LastFmStatsBundle {
   profile: LastFmUserProfile;
   generatedAt: string;
-  periods: {
-    '7day': PeriodStats;
-    '1month': PeriodStats;
-    overall?: PeriodStats;
-  };
+  lastYearCachedFor?: number;
+  periods: Record<StatsPeriod, PeriodStats>;
   tastePool?: TastePool;
+  tastePools?: Record<StatsPeriod, TastePool>;
 }
+
+export type ScrobblesStatsBundle = LastFmStatsBundle;
 
 const LASTFM_API_BASE = 'https://ws.audioscrobbler.com/2.0/';
 

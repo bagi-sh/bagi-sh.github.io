@@ -80,7 +80,7 @@ const renderedPosts = await Promise.all(
             <span class="stat-label">{t('blog.latestPost')}:</span>{' '}
             {stats.latestPostDate ? stats.latestPostDate.toLocaleDateString(locale) : t('blog.none')}
           </span>
-          {siteConfig.features.lastfmEnabled && category.id === 'musics' && (
+          {siteConfig.features.scrobblesEnabled && category.id === 'musics' && (
             <a href={`/${lang}/blog/musics/stats/`} class="stat-chip stat-action-link">
               {t('lastfm.viewStatsBtn')}
             </a>

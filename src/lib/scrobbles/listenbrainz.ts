@@ -37,9 +37,10 @@ function getLbFetchInit(): RequestInit {
 
 function mapPeriodToLbRange(
   period: StatsPeriod,
-): "week" | "month" | "all_time" {
+): "week" | "month" | "this_year" | "all_time" {
   if (period === "7day") return "week";
   if (period === "1month") return "month";
+  if (period === "this_year") return "this_year";
   return "all_time";
 }
 

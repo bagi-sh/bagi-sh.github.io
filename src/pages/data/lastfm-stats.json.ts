@@ -3,11 +3,11 @@
  * Generated at build time using the shared Last.fm cache & blog review cross-links.
  */
 import type { APIRoute } from 'astro';
-import { getBuildTimeStatsBundle } from '../../lib/lastfm/build-cache';
+import { getBuildTimeStatsBundle } from '../../lib/scrobbles/build-cache';
 import { siteConfig } from '../../config/site';
 
 export const GET: APIRoute = async () => {
-  if (!siteConfig.features.lastfmEnabled) {
+  if (!siteConfig.features.scrobblesEnabled) {
     return new Response(
       JSON.stringify({
         frozen: true,
