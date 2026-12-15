@@ -8,7 +8,7 @@ context: "to tentando ter um colophon melhor"
 listeningTo: "HELLBOY album - lil peep"
 externalLinks:
   - label: "repositório"
-    url: "https://github.com/bagi-sh/bagi-sh.github.io"
+    url: "https://github.com/bagi-sh/bagi.dev.br"
 ---
 
 então, minha feature principal mais recente: o shoutwall, ou guestbook (to usando os dois nomes, pq pq n?) é algo que eu queria fazer ja faz um bom tempo, pq eu vi um em outro site enquanto navegava por uns webrings.

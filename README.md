@@ -1,4 +1,4 @@
-# bagi-sh.github.io
+# bagi.dev.br
 
 [![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg?style=flat-square)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 [![Built with Astro](https://img.shields.io/badge/Built_with-Astro-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)

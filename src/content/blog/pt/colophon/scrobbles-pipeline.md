@@ -10,7 +10,7 @@ context: "refatorando algumas partes do site"
 kind: "article"
 externalLinks:
   - label: "repositório GitHub"
-    url: "https://github.com/bagi-sh/bagi-sh.github.io"
+    url: "https://github.com/bagi-sh/bagi-sh.dev.br"
 ---
 
 então, como vc talvez tenha visto no primeiro post dessa categoria, eu disse que tava planejando fazer um post sobre as features do "lastfm" (n é mais lastfm mas vc entendeu oq eu quero dizer).

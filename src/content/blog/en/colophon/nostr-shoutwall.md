@@ -8,7 +8,7 @@ context: "im trying to have a better colophon"
 listeningTo: "HELLBOY album - lil peep"
 externalLinks:
   - label: "Repository"
-    url: "https://github.com/bagi-sh/bagi-sh.github.io"
+    url: "https://github.com/bagi-sh/bagi.dev.br"
 ---
 
 so, my most recent major feature: the shoutwall, or guestbook (im using both names, cause why not?).

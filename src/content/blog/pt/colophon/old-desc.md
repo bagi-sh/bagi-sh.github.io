@@ -7,7 +7,7 @@ tags: ["typescript", "astro", "web dev", "coisas técnicas"]
 context: "reorganizando alguns posts e categorias."
 externalLinks:
   - label: "Repositório do site"
-    url: "https://github.com/bagi-sh/bagi-sh.github.io"
+    url: "https://github.com/bagi-sh/bagi.dev.br"
 ---
 
 oi pessoa curiosa, espero que esteja bem. esse post se trata de uma migração do antigo colophon. vai ser um resumo rapido de cada feature pq planejo fazer um post para cada feature principal em breve. eu vou tentar ser mais didático do que tecnico aqui, então se quiser mais detalhes ou tiver duvidas, pode olhar o repositório com o código original, ou me mandar uma mensagem no discord sla
