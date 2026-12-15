@@ -12,7 +12,7 @@ try {
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://bagi-sh.github.io",
+  site: "https://bagi.dev.br",
   vite: {
     define: {
       __GIT_COMMIT__: JSON.stringify(gitCommit),

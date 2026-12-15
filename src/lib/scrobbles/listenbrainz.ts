@@ -17,7 +17,7 @@ declare const __GIT_COMMIT__: string | undefined;
 const LISTENBRAINZ_API_BASE = "https://api.listenbrainz.org/1";
 export const LISTENBRAINZ_USERNAME = "bagi-sh";
 const METABRAINZ_CONTACT = "bagi.aq@proton.me";
-const METABRAINZ_APP_NAME = "bagi-sh.github.io";
+const METABRAINZ_APP_NAME = "bagi.dev.br";
 
 export function getMetaBrainzUserAgent(mode: "Buildtime" | "Runtime"): string {
   const commit = typeof __GIT_COMMIT__ !== "undefined" ? __GIT_COMMIT__ : "dev";

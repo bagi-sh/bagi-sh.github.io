@@ -74,7 +74,7 @@ export const GUESTBOOK_CONFIG: GuestbookConfig = {
 };
 
 export const indieweb: IndieWebConfig = {
-  siteUrl: "https://bagi-sh.github.io",
+  siteUrl: "https://bagi.dev.br",
   author: {
     name: "bagi-sh",
     email: "bagi.aq@proton.me",
@@ -90,7 +90,7 @@ export const indieweb: IndieWebConfig = {
     "https://discord.com/users/1163131680178049054",
   ],
   webmentionEndpoint: null,
-  // Exemplo: webmentionEndpoint: 'https://webmention.io/bagi-sh.github.io/webmention',
+  // Example: webmentionEndpoint: 'https://webmention.io/bagi.dev.br/webmention',
 
   badges88x31: [
     {
@@ -115,7 +115,7 @@ export const indieweb: IndieWebConfig = {
     {
       src: "/badges/gnu-linux.gif",
       alt: "",
-      href: "https://bagi-sh.github.io/en/blog/uses",
+      href: "https://bagi.dev.br/en/blog/uses",
       title: "i use OpenSuse btw",
     },
     {

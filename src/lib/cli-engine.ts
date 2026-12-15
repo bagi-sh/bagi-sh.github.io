@@ -30,7 +30,7 @@ const VIRTUAL_FILES: Record<string, { content: string; requiresSudo?: boolean }>
       'Bagi-sh OS v0.404\nHint: Konami code unlocks root privileges for this session.\nOnce unlocked, try `sudo rm -rf /*` (or `sudo reboot` to recover).',
   },
   '/etc/hostname': {
-    content: 'bagi-sh.com',
+    content: 'bagi.dev.br',
   },
   '/etc/passwd': {
     content:
@@ -119,7 +119,7 @@ export const commands: CommandRegister = {
     const user = elevated || hasSudo() ? 'root' : 'visitor';
     const chaos = getChaosFlags();
     return [
-      `   /\\_/\\     ${user}@bagi-sh.com`,
+      `   /\\_/\\     ${user}@bagi.dev.br`,
       `  ( o.o )    -------------------`,
       `   > ^ <     OS: Arch Linux (Static SSG)`,
       `             Shell: bagi-bash 5.2`,
@@ -149,7 +149,7 @@ export const commands: CommandRegister = {
     ].join('\n'),
 
   ping: (args) => {
-    const host = args[0] || 'bagi-sh.com';
+    const host = args[0] || 'bagi.dev.br';
     return [
       `PING ${host} (127.0.0.1) 56(84) bytes of data.`,
       `64 bytes from ${host}: icmp_seq=1 ttl=64 time=0.042 ms`,

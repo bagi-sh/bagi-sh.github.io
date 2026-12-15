@@ -3,9 +3,9 @@
 [![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg?style=flat-square)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 [![Built with Astro](https://img.shields.io/badge/Built_with-Astro-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Hosted on GitHub Pages](https://img.shields.io/badge/Hosted_on-GitHub_Pages-222222?style=flat-square&logo=github&logoColor=white)](https://bagi-sh.github.io)
+[![Hosted on GitHub Pages](https://img.shields.io/badge/Hosted_on-GitHub_Pages-222222?style=flat-square&logo=github&logoColor=white)](https://bagi.dev.br)
 
-Source code and content for my personal website, bilingual blog, and project documentation hub, live at [bagi-sh.github.io](https://bagi-sh.github.io).
+Source code and content for my personal website, bilingual blog, and project documentation hub, live at [bagi.dev.br](https://bagi.dev.br).
 
 Built with **Astro** and **TypeScript**, the site follows a pragmatic TUI-inspired layout (`#05060a` base, `#4d9eff` accent, monospace typography) designed to stay fast, readable, and completely static—while still pulling in live or build-cached data from external APIs and decentralized protocols without a traditional backend server.
 
