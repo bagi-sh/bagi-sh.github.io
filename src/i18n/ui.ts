@@ -20,17 +20,17 @@ export const ui = {
     "blog.latestPost": "última atualização",
     "blog.highlightsHeading": "// destaques",
     "blog.recentHeading": "// atualizações recentes",
-    "blog.emptyPosts": "nenhuma atualização encontrada ainda.",
+    "blog.emptyPosts": "nenhum post encontrada ainda.",
     "blog.none": "n/a",
     "blog.minRead": "min de leitura",
 
     // Blog Sidebar
     "blog.categoriesHeading": "categorias",
-    "blog.allPosts": "todas as atualizações",
+    "blog.allPosts": "Todos",
 
     // Blog Category Index
-    "blog.introPrefix": "o que tem nessa categoria:",
-    "blog.postsInCat": "atualizações na categoria",
+    "blog.introPrefix": "Nessa categoria tem posts sobre:",
+    "blog.postsInCat": "posts:",
     "blog.emptyCat": "nenhuma publicação nesta categoria ainda.",
     "blog.prevPage": "<- anterior",
     "blog.nextPage": "próxima ->",
@@ -64,10 +64,10 @@ export const ui = {
     "weeklyStats.topTracks": ":: top 3 faixas",
 
     // Last.fm Profile Stats Page (/blog/musics/stats/)
-    "lastfm.metaTitle": "Estatísticas listenbrainz | Músicas | Bagi-sh",
-    "lastfm.title": "estatísticas Musicais",
+    "lastfm.metaTitle": "Meus scrobbles | Bagi-sh",
+    "lastfm.title": "Estatísticas musicais",
     "lastfm.subtitle":
-      "Meu histórico de audição em tempo real, álbuns favoritos e artistas mais ouvidos. ",
+      "Meu histórico de streaming em (quase) tempo real, álbuns favoritos e artistas mais ouvidos. O listenbrainz ta demorando bastante pra calcular todos os meus status então alguns periodos de tempo não estão funcionando",
     "lastfm.totalScrobbles": "playcount",
     "lastfm.totalArtists": "artistas",
     "lastfm.period7d": "última semana",
@@ -138,11 +138,11 @@ export const ui = {
 
     // Blog Sidebar
     "blog.categoriesHeading": "categories",
-    "blog.allPosts": "all updates",
+    "blog.allPosts": "All",
 
     // Blog Category Index
-    "blog.introPrefix": "what you will find in this category:",
-    "blog.postsInCat": "posts in category",
+    "blog.introPrefix": "here theres posts about:",
+    "blog.postsInCat": "posts:",
     "blog.emptyCat": "no updates in this category yet.",
     "blog.prevPage": "<- prev",
     "blog.nextPage": "next ->",
@@ -176,10 +176,10 @@ export const ui = {
     "weeklyStats.topTracks": ":: top 3 tracks",
 
     // Last.fm Profile Stats Page (/blog/musics/stats/)
-    "lastfm.metaTitle": "listenbrainz Stats | Musics | Bagi-sh",
-    "lastfm.title": "musical statistics",
+    "lastfm.metaTitle": "My scrobbles | Bagi-sh",
+    "lastfm.title": "Musical Statistics",
     "lastfm.subtitle":
-      "My listening history, top albums, and most played artists.",
+      "My listening history, top albums, and most played artists. listenbrainz is taking long to calculate all my stats so some filters are without data",
     "lastfm.totalScrobbles": "playcount",
     "lastfm.totalArtists": "artists",
     "lastfm.period7d": "last week",
@@ -193,7 +193,7 @@ export const ui = {
     "lastfm.syncLive": "synced",
     "lastfm.syncCached": "cached",
     "lastfm.syncFetching": "fetching...",
-    "lastfm.viewStatsBtn": "view listenbrainz",
+    "lastfm.viewStatsBtn": "view scrobble stats",
     "lastfm.compareBtn": "compare your taste with mine",
     "lastfm.compareTitle": ":: compare music taste",
     "lastfm.compareHint":
