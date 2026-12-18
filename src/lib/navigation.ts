@@ -3,21 +3,13 @@
  * Pure functions for resolving routes, active menu states, and language switching.
  */
 import type { Lang } from '../i18n/ui';
-import { headerNavItems, hubNavItems, homeSections, type SectionMeta } from '../config/navigation';
-import { siteConfig, type SocialLink } from '../config/site';
+import { headerNavItems } from '../config/navigation';
 
 export interface ResolvedNavLink {
   id: string;
   href: string;
   label: string;
   isActive: boolean;
-}
-
-export interface ResolvedHubCard {
-  id: string;
-  href: string;
-  label: string;
-  icon: string;
 }
 
 /**
@@ -74,36 +66,6 @@ export function getResolvedHeaderNav(currentPathname: string, lang: Lang): Resol
       isActive,
     };
   });
-}
-
-/**
- * Generates navigation hub cards localized for the requested language.
- */
-export function getResolvedHubCards(lang: Lang): ResolvedHubCard[] {
-  return hubNavItems.map((item) => ({
-    id: item.id,
-    href: item.getPath(lang),
-    label: item.labels[lang] || item.labels.pt,
-    icon: item.icon,
-  }));
-}
-
-/**
- * Returns localized section titles and descriptions for landing pages.
- */
-export function getSectionMeta(section: 'hub' | 'socials', lang: Lang): { title: string; description: string } {
-  const meta: SectionMeta = homeSections[section];
-  return {
-    title: meta.title[lang] || meta.title.pt,
-    description: meta.description[lang] || meta.description.pt,
-  };
-}
-
-/**
- * Returns external social and contact links.
- */
-export function getExternalLinks(): SocialLink[] {
-  return siteConfig.socials;
 }
 
 /**

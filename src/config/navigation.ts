@@ -10,18 +10,6 @@ export interface NavItem {
   labels: Record<Lang, string>;
 }
 
-export interface HubCardItem {
-  id: string;
-  icon: string;
-  getPath: (lang: Lang) => string;
-  labels: Record<Lang, string>;
-}
-
-export interface SectionMeta {
-  title: Record<Lang, string>;
-  description: Record<Lang, string>;
-}
-
 export const headerNavItems: NavItem[] = [
   {
     id: "home",
