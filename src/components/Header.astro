@@ -50,7 +50,17 @@ const switchedPath = customSwitchedPath || getSwitchLanguageTarget(Astro.url.pat
 </script>
   <div class="header-container">
     <div class="header-left">
-      <a href={`/${lang}/`} class="site-logo"> {siteConfig.name}</a>
+      <a href={`/${lang}/`} class="site-logo">
+        <img
+          src="/icons/logo-rose.png"
+          alt=""
+          width="30"
+          height="30"
+          class="site-logo-img"
+          aria-hidden="true"
+        />
+        <span>{siteConfig.name}</span>
+      </a>
       {siteConfig.features.scrobblesEnabled && (
         <div
           id="lastfm-widget"

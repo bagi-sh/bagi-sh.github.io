@@ -146,13 +146,19 @@ header,
 }
 
 .site-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.15rem;
   color: var(--fg-color);
   font-weight: bold;
 }
 
-.site-logo::before {
-  content: "$ ./";
-  color: var(--accent-color);
+.site-logo-img {
+  width: 1.85rem;
+  height: 1.85rem;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .site-nav {
